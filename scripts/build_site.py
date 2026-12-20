@@ -48,7 +48,7 @@ def model_data():
 def equation_sources(model):
     """Attach the exact executable equation code to its generated model page."""
     package = ROOT / "src/hydrostudio"
-    if model["backend"] != "octave":
+    if not model["name"].startswith("MARRMOT_"):
         name = model["name"]
         if name in {"GR3J", "GR5J", "GR6J", "HYMOD_CLASSIC", "XAJ", "XAJ_MZ"}:
             key = "hymod" if name == "HYMOD_CLASSIC" else "xaj" if name.startswith("XAJ") else name.lower()
@@ -91,8 +91,8 @@ def reference_page(model):
     lines += ["## Governing equations", "", "The following source is the exact model kernel used by this adapter. For MARRMoT it includes the state derivative and each referenced flux function; the solver and routing are described above. Original notices and source citations are retained in the files.", ""]
     for lexer, source in equation_sources(model):
         lines += [f"```{lexer}", source, "```", ""]
-    if model["backend"] == "octave":
-        lines += [":::{note}", "This standardized MARRMoT structure is not identical to the original named model. `p01...` follow exact source order; `s01...` are fixed initial stores, defaulting to zero. Octave + optim are required. Solver behavior can differ across runtime versions.", ":::", ""]
+    if model["name"].startswith("MARRMOT_"):
+        lines += [":::{note}", "This standardized MARRMoT structure runs natively in Python (translated from MARRMoT v2.1.1; optional Octave backend available for reference parity). It is not identical to the original named model. `p01...` follow exact source order; `s01...` are fixed initial stores, defaulting to zero.", ":::", ""]
     lines += ["## Simulation", "", "```python", "from hydrostudio import Basin, get_model", "", f'basin = Basin.from_csv("basin.csv", basin_id="A", area_km2=1200,', f'                       q_unit="m3/s", timestep="{model["timestep"]}")', f'q_mm = get_model("{name}").simulate(basin)', "q_m3s = basin.to_m3s(q_mm)", "```", "", "Supply your actual data and catchment area; temperature-dependent models require a temperature column. For non-daily models, choose an appropriate warmup in model steps.", "", "See [calibration](../calibration.md), [input requirements](../data.md), [sources](../credits.md) and [verification limitations](../study.md).", ""]
     return "\n".join(lines)
 
@@ -131,13 +131,13 @@ def build(output):
             (source / (slug + ".md")).write_text(text)
         model_dir = source / "models"
         model_dir.mkdir()
-        table = ["# Models", "", "14 Python implementations and 47 optional MARRMoT structures. Click a model for its parameter bounds, defaults, forcing frequency and implementation source.", "", "MARRMoT structures are not identical to the original named models. This is not an exhaustive inventory of all published lumped models.", "", "| Model | Structure | Time step | Backend | Parameters |", "| --- | --- | --- | --- | ---: |"]
+        table = ["# Models", "", "61 native Python hydrological models (14 core implementations and 47 MARRMoT v2.1.1 structures). Click a model for its parameter bounds, defaults, forcing frequency and implementation source.", "", "MARRMoT structures are not identical to the original named models. This is not an exhaustive inventory of all published lumped models.", "", "| Model | Structure | Time step | Backend | Parameters |", "| --- | --- | --- | --- | ---: |"]
         python_nav, octave_nav = [], []
         for model in models:
             name = model["name"]
             (model_dir / (name + ".md")).write_text(reference_page(model))
             table.append(f"| [{name}]({name}.md) | {model['structure']} | {model['timestep']} | {model['backend']} | {len(model['calibrated_parameters'])} |")
-            (octave_nav if model["backend"] == "octave" else python_nav).append({name: "models/" + name + ".md"})
+            (marrmot_nav := octave_nav if name.startswith("MARRMOT_") else python_nav).append({name: "models/" + name + ".md"})
         (model_dir / "index.md").write_text("\n".join(table))
         api = ["# API reference", "", "These entries are generated from the installed Python package. See the tutorials for complete workflows and required units.", ""]
         for name in ["Basin", "Model", "CalibrationConfig", "calibrate", "calibrate_many", "calibrate_shared", "compare_models", "calibrate_multistart", "run_experiment", "morris_sensitivity", "sobol_sensitivity", "simulate_ensemble", "export_report", "get_model", "list_models", "WaterDemand", "WaterUseConfig", "WaterUseResult", "WaterUseScenario", "simulate_water_use", "irrigation_demand", "domestic_demand", "managed_model", "managed_accounting", "run_water_network", "configure_marrmot", "check_marrmot", "marrmot_details", "close_marrmot"]:
@@ -158,7 +158,7 @@ def build(output):
         }.items():
             with (source / filename).open("a") as stream:
                 stream.write(toctree(entries))
-        for filename, title, group in [("python", "Python models", python_nav), ("marrmot", "Optional MARRMoT structures", octave_nav)]:
+        for filename, title, group in [("python", "Core Python models", python_nav), ("marrmot", "MARRMoT v2 structures (native Python)", octave_nav)]:
             entries = [next(iter(item)) for item in group]
             (model_dir / (filename + ".md")).write_text("# " + title + "\n" + toctree(entries))
         with (source / "index.md").open("a") as stream:

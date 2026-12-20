@@ -43,16 +43,27 @@ def test_load_all_samples_and_reject_unknown():
 
 
 def test_all_python_models_run_on_builtin_samples():
+    from dataclasses import replace
+
+    full_daily = load_sample("alpine_snow_daily")
+    short_daily = replace(
+        full_daily,
+        dates=full_daily.dates[:60],
+        precipitation=full_daily.precipitation[:60],
+        pet=full_daily.pet[:60],
+        qobs=full_daily.qobs[:60],
+        temperature=full_daily.temperature[:60],
+    )
     samples_by_step = {
-        "daily": load_sample("alpine_snow_daily"),
+        "daily": full_daily,
         "monthly": load_sample("mediterranean_monthly"),
         "annual": load_sample("continental_annual"),
     }
     python_models = list_models(include_optional=False)
-    assert len(python_models) == 14
+    assert len(python_models) == 61
     for info in python_models:
         model = get_model(info["name"])
-        basin = samples_by_step[model.timestep]
+        basin = short_daily if info["name"].startswith("MARRMOT_") else samples_by_step[model.timestep]
         qsim = model.simulate(basin)
         assert qsim.shape == basin.precipitation.shape
         assert np.all(np.isfinite(qsim))

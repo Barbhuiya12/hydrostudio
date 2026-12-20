@@ -17,7 +17,7 @@ def test_site_registry_results_links_and_no_overwrite(tmp_path):
     module.build(destination)
     data = json.loads((destination / "data.json").read_text())
     assert len(data["models"]) == 61
-    assert sum(model["backend"] == "octave" for model in data["models"]) == 47
+    assert sum(model["name"].startswith("MARRMOT_") for model in data["models"]) == 47
     assert len(data["results"]) == 5
     assert data["results"][1]["validation_nse"] < 0  # poor result is not hidden
     assert len(list((destination / "models").glob("*.html"))) == 64

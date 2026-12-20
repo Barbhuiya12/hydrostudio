@@ -49,7 +49,7 @@ def test_cli_simulation_fit_and_no_overwrite(tmp_path, monkeypatch, capsys):
 def test_cli_actual_models(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["hydrostudio", "models"])
     main()
-    assert len(json.loads(capsys.readouterr().out)) == 14
+    assert len(json.loads(capsys.readouterr().out)) == 61
 
 
 def test_cli_optional_inventory_and_doctor(monkeypatch, capsys):
@@ -59,8 +59,9 @@ def test_cli_optional_inventory_and_doctor(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["hydrostudio", "doctor"])
     main()
     description = json.loads(capsys.readouterr().out)
-    assert description["python_adapters"] == 14
-    assert description["optional_octave_adapters"] == 47
+    assert description["python_adapters"] == 61
+    assert description["marrmot_backend"] == "python"
+    assert description["optional_octave_adapters"] == 0
     assert "marrmot" not in description  # no runtime invocation implied
     assert "lumod" not in description["packages"]
     assert "smartpy" not in description["packages"]

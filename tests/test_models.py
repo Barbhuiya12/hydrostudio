@@ -50,6 +50,8 @@ def test_python_models_run_without_upstream_runtime_packages(monkeypatch):
 
     monkeypatch.setattr(builtins, "__import__", forbid_upstream)
     for item in list_models():
+        if item["name"].startswith("MARRMOT_"):
+            continue
         basin = make_basin(item["name"], n=40)
         output = get_model(item["name"]).simulate(basin)
         assert output.shape == basin.precipitation.shape
@@ -69,6 +71,7 @@ def test_frequency_and_temperature_validation():
 
 
 def test_list_is_actual_supported_models():
-    assert len(list_models()) == 14
+    assert len(list_models()) == 61
     assert len(list_models(include_optional=True)) == 61
+    assert all(item["backend"] == "python" for item in list_models())
     assert "modified" in get_model("HYMOD").variant

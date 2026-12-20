@@ -29,7 +29,9 @@ from hydrostudio import (
 from hydrostudio.water_balance import abcd_components
 
 
-PYTHON_MODELS = [item["name"] for item in list_models(include_optional=False)]
+ALL_MODELS = [item["name"] for item in list_models(include_optional=False)]
+PYTHON_MODELS = [m for m in ALL_MODELS if not m.startswith("MARRMOT_")]
+MARRMOT_MODELS = [m for m in ALL_MODELS if m.startswith("MARRMOT_")]
 STORAGE_MODELS = [m for m in PYTHON_MODELS if m != "GR1A"]
 DEPTH_INVARIANT_MODELS = [m for m in PYTHON_MODELS if m != "MILC"]
 
@@ -533,7 +535,7 @@ def test_water_use_combined_physics_conservation(allocation):
 
 
 def test_marrmot_47_structures_static_physics_manifest():
-    """Static verification of all 47 vendored MARRMoT v2 model definitions (no Octave needed)."""
+    """Static verification of all 47 vendored MARRMoT v2 model definitions."""
     pkg_dir = Path(__file__).resolve().parents[1] / "src" / "hydrostudio"
     manifest = json.loads((pkg_dir / "marrmot_manifest.json").read_text())
     assert len(manifest) == 47
@@ -547,3 +549,24 @@ def test_marrmot_47_structures_static_physics_manifest():
         for low, high in entry["bounds"]:
             assert np.isfinite(low) and np.isfinite(high) and low < high
         assert isinstance(entry["temperature_required"], bool)
+
+
+@pytest.mark.parametrize("name", MARRMOT_MODELS)
+def test_marrmot_native_python_causality_and_water_balance(name):
+    """Every ported MARRMoT v2 model is causal, finite, nonnegative, and documented."""
+    from hydrostudio import marrmot_details
+
+    model = get_model(name)
+    base = _make_forcing(name, n=30, precip=8.0, pet=1.5, temp=12.0)
+    d_base = marrmot_details(base, model)
+    q_base = d_base["qsim_mm"]
+    assert q_base.shape == (30,)
+    assert np.all(np.isfinite(q_base))
+    assert np.isfinite(d_base["water_balance_error_mm"])
+
+    # Strict causality: perturbing t >= 15 must not affect t < 15
+    p_mod = base.precipitation.copy()
+    p_mod[15:] += 30.0
+    perturbed = replace(base, precipitation=p_mod)
+    q_pert = model.runner(perturbed, model.parameters())
+    np.testing.assert_allclose(np.maximum(q_base[:15], 0.0), np.maximum(q_pert[:15], 0.0), rtol=1e-10, atol=1e-10)

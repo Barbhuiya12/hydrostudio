@@ -33,8 +33,7 @@ hydrostudio doctor
 
 ## Models & features
 
-- **14 native Python hydrological models** (no external runtime required).
-- **47 optional daily MARRMoT v2 structures** via Octave and its `optim` package.
+- **61 native Python hydrological models** (14 core + all 47 MARRMoT v2 structures ported to pure Python — zero MATLAB or Octave required).
 - **Built-in sample catchments** via `hydrostudio.samples` (`list_samples`, `load_sample`).
 - Single-basin, parallel multi-basin, and shared-parameter calibration.
 - Differential evolution, Latin hypercube search, and multi-start fitting.

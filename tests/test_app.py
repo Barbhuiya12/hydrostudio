@@ -34,10 +34,10 @@ def test_health_models_and_samples(client):
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
     assert health.json()["version"] == __version__
-    assert health.json()["python_models"] == 14
+    assert health.json()["python_models"] == 61
 
     models = client.get("/api/models").json()
-    assert len(models) == 14
+    assert len(models) == 61
     hbv = next(m for m in models if m["name"] == "HBV")
     assert hbv["temperature_required"] is True
 

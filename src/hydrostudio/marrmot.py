@@ -164,12 +164,33 @@ class MarrmotRunner:
     def details(self, basin, parameters):
         theta = [parameters[f"p{i:02d}"] for i in range(1, self.parameter_count + 1)]
         states = [parameters[f"s{i:02d}"] for i in range(1, self.store_count + 1)]
-        return _session(self.executable, self.package_list, self.timeout).run(basin, self.class_name, theta, states)
+        if self.executable is not None:
+            return _session(self.executable, self.package_list, self.timeout).run(basin, self.class_name, theta, states)
+        from ._marrmot_py import get_marrmot_class
+        temperature = basin.temperature if basin.temperature is not None else np.zeros(len(basin.dates))
+        climate = np.column_stack((basin.precipitation, basin.pet, temperature))
+        instance = get_marrmot_class(self.class_name)()
+        instance.run(climate, states, theta, delta_t=1.0)
+        return {
+            "qsim_mm": instance.get_streamflow(),
+            "actual_evaporation_mm": instance.get_actual_evaporation(),
+            "stores_mm": instance.stores_dict(),
+            "solver_residuals": instance.resnorms.copy(),
+            "water_balance_error_mm": float(instance.water_balance()),
+        }
 
     def __call__(self, basin, parameters):
         theta = [parameters[f"p{i:02d}"] for i in range(1, self.parameter_count + 1)]
         states = [parameters[f"s{i:02d}"] for i in range(1, self.store_count + 1)]
-        q = _session(self.executable, self.package_list, self.timeout).run(basin, self.class_name, theta, states, details=False)["qsim_mm"]
+        if self.executable is not None:
+            q = _session(self.executable, self.package_list, self.timeout).run(basin, self.class_name, theta, states, details=False)["qsim_mm"]
+        else:
+            from ._marrmot_py import get_marrmot_class
+            temperature = basin.temperature if basin.temperature is not None else np.zeros(len(basin.dates))
+            climate = np.column_stack((basin.precipitation, basin.pet, temperature))
+            instance = get_marrmot_class(self.class_name)()
+            instance.run(climate, states, theta, delta_t=1.0)
+            q = instance.get_streamflow()
         # Remove only sub-1e-8 mm solver roundoff. Material negatives still
         # fail validation. details() deliberately retains raw outputs.
         q[(q < 0) & (q >= -1e-8)] = 0.0
@@ -186,7 +207,7 @@ def marrmot_registry():
         defaults = {key: (low + high) / 2 for key, (low, high) in bounds.items()}
         defaults.update({f"s{i:02d}": 0.0 for i in range(1, entry["stores"] + 1)})
         runner = MarrmotRunner(entry["class_name"], entry["parameters"], entry["stores"])
-        models[name] = Model(name, "daily", defaults, bounds, runner, f"MARRMoT v2.1.1 rev eeb7e15 {entry['class_name']}; standardized continuous structure, not original model", temperature_required=entry["temperature_required"], backend="octave")
+        models[name] = Model(name, "daily", defaults, bounds, runner, f"MARRMoT v2.1.1 rev eeb7e15 {entry['class_name']}; native Python port of standardized continuous structure", temperature_required=entry["temperature_required"], backend="python")
     return models
 
 
@@ -207,7 +228,21 @@ def configure_marrmot(*, octave=None, package_list=None, timeout=300):
 
 
 def check_marrmot(*, octave=None, package_list=None, timeout=30):
-    """Start the runtime and instantiate every class, checking optim too."""
+    """Instantiate every MARRMoT class (native Python by default, or Octave if explicitly requested)."""
+    env_octave = os.environ.get("HYDROSTUDIO_OCTAVE") or os.environ.get("BASINFORGE_OCTAVE")
+    if octave is None and not env_octave:
+        from ._marrmot_py import MODEL_CLASSES
+        models = [cls() for cls in MODEL_CLASSES.values()]
+        if len(models) != 47:
+            raise EngineUnavailableError("Expected all 47 MARRMoT structures.")
+        return {
+            "backend": "python",
+            "models": [
+                {"class_name": name, "stores": m.numStores, "parameters": m.numParams}
+                for name, m in zip(MODEL_CLASSES.keys(), models)
+            ],
+            "octave_version": None,
+        }
     session = _session(str(octave) if octave else None, str(package_list) if package_list else None, timeout)
     with session.lock:
         description = session.request({"op": "describe"})

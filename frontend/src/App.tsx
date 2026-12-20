@@ -87,10 +87,10 @@ function Shell() {
         <div className="border-t border-slate-100 p-4 text-[11px] text-slate-400">
           <div className="flex items-center gap-1.5 font-medium text-slate-500">
             <BarChart3 className="h-3.5 w-3.5" />
-            14 Python models ready
+            61 Python models ready
           </div>
           <p className="mt-1 leading-snug">
-            47 optional MARRMoT structures available via Octave.
+            14 core + 47 native Python MARRMoT v2 structures.
           </p>
         </div>
       </aside>

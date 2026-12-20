@@ -94,7 +94,8 @@ def test_report_fingerprint_and_html_escaping(tmp_path):
 def test_inventory_is_explicit_and_does_not_mutate_defaults():
     models = list_models(include_optional=True)
     assert len(models) == 61
-    assert sum(model["backend"] == "octave" for model in models) == 47
+    assert sum(model["name"].startswith("MARRMOT_") for model in models) == 47
+    assert all(model["backend"] == "python" for model in models)
     models[0]["defaults"]["x1"] = -999
     assert get_model("GR4J").defaults["x1"] > 0
 

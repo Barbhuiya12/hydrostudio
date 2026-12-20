@@ -69,10 +69,10 @@ def main():
         if args.command == "doctor":
             import platform
             from importlib.metadata import version
-            result = {"python": platform.python_version(), "hydrostudio": __import__("hydrostudio").__version__, "packages": {name: version(name) for name in ["numpy", "pandas", "scipy", "numba", "fastapi", "uvicorn"]}, "python_adapters": len(list_models()), "optional_octave_adapters": 47}
+            result = {"python": platform.python_version(), "hydrostudio": __import__("hydrostudio").__version__, "packages": {name: version(name) for name in ["numpy", "pandas", "scipy", "numba", "fastapi", "uvicorn"]}, "python_adapters": len(list_models()), "marrmot_backend": "python", "optional_octave_adapters": 0}
             if args.check_marrmot:
                 description = check_marrmot(octave=args.octave, package_list=args.octave_package_list)
-                result["marrmot"] = {"status": "all classes instantiated; simulation not checked by doctor", "classes": len(description["models"]), "octave": description["octave_version"]}
+                result["marrmot"] = {"status": "all classes instantiated", "backend": description.get("backend", "octave"), "classes": len(description["models"]), "octave": description.get("octave_version")}
             print(json.dumps(result, indent=2))
             return
         if args.octave or args.octave_package_list:

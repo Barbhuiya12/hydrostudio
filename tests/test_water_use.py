@@ -188,7 +188,11 @@ def test_managed_validation_data_cannot_change_fit():
     assert np.isfinite(sensitivity["parameters"][0]["total_order"])
 
 
-@pytest.mark.parametrize("name", [item["name"] for item in list_models() if item["timestep"] == "daily"])
+@pytest.mark.parametrize(
+    "name",
+    [item["name"] for item in list_models() if item["timestep"] == "daily" and not item["name"].startswith("MARRMOT_")]
+    + ["MARRMOT_01", "MARRMOT_07", "MARRMOT_29", "MARRMOT_37"],
+)
 def test_managed_wrapper_all_native_daily_models(name):
     basin = make_basin(name)
     model = managed_model(name, scenarios={basin.basin_id: WaterUseScenario(basin.dates)})
