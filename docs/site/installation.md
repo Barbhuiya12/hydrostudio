@@ -2,26 +2,26 @@
 
 ## Python package
 
-Python 3.11 or later is required. Install from [PyPI](https://pypi.org/project/basinforge-hydro/):
+Python 3.11 or later is required. Install from [PyPI](https://pypi.org/project/hydrostudio/):
 
 ```bash
-python -m pip install basinforge-hydro==0.2.0
-basinforge doctor
+python -m pip install hydrostudio==0.2.0
+hydrostudio doctor
 ```
 
 For an editable installation and the example scripts, install from the repository:
 
 ```bash
-git clone https://github.com/Barbhuiya12/basinforge-hydro.git
-cd basinforge-hydro
+git clone https://github.com/Barbhuiya12/hydrostudio.git
+cd hydrostudio
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-basinforge doctor
-basinforge models
+hydrostudio doctor
+hydrostudio models
 ```
 
-On Windows, replace activation with `.venv\Scripts\activate`. Wheels and source archives are also available from [GitHub Releases](https://github.com/Barbhuiya12/basinforge-hydro/releases/tag/v0.2.0).
+On Windows, replace activation with `.venv\Scripts\activate`. Wheels and source archives are also available from [GitHub Releases](https://github.com/Barbhuiya12/hydrostudio/releases/tag/v0.2.0).
 
 The Python install supplies the 14 Python model implementations without installing LuMod or SMARTpy as runtime packages. First calls to Numba-backed kernels may be slower while compiling. Optional independent upstream parity tests use `python -m pip install -e '.[dev,reference]'`.
 
@@ -33,22 +33,22 @@ On Ubuntu/Debian:
 
 ```bash
 sudo apt install octave octave-optim
-basinforge doctor --check-marrmot
-basinforge models --all
+hydrostudio doctor --check-marrmot
+hydrostudio models --all
 ```
 
 For other systems, use your Octave distribution and install optim using its package manager. Building packages may require a compiler and additional dependencies. With a nonstandard installation:
 
 ```bash
-basinforge doctor --check-marrmot \
+hydrostudio doctor --check-marrmot \
   --octave /path/to/octave-cli \
   --octave-package-list /path/to/local-package-list
 ```
 
-The package-list argument is optional. Equivalent environment variables are `BASINFORGE_OCTAVE` and `BASINFORGE_OCTAVE_PACKAGE_LIST`.
+The package-list argument is optional. Equivalent environment variables are `HYDROSTUDIO_OCTAVE` and `HYDROSTUDIO_OCTAVE_PACKAGE_LIST`.
 
 ```python
-from basinforge import configure_marrmot
+from hydrostudio import configure_marrmot
 configure_marrmot(octave="/path/to/octave-cli", timeout=300)
 ```
 
@@ -65,7 +65,7 @@ python -m build
 The default test run skips external-engine integration tests. With Octave installed:
 
 ```bash
-BASINFORGE_TEST_MARRMOT=1 python -m pytest -q
+HYDROSTUDIO_TEST_MARRMOT=1 python -m pytest -q
 ```
 
 ## Build this documentation

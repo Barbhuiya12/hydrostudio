@@ -14,7 +14,7 @@ import numpy as np
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from basinforge import (WaterDemand, WaterUseConfig, WaterUseScenario,
+from hydrostudio import (WaterDemand, WaterUseConfig, WaterUseScenario,
                        irrigation_demand, domestic_demand, managed_model,
                        managed_accounting, get_model, CalibrationConfig,
                        run_experiment, simulate_water_use, run_water_network,

@@ -10,7 +10,7 @@ The six LuMod adapters use [LuMod](https://zaul_ae.gitlab.io/lumod-docs/). The o
 
 ## Other established families / integration candidates
 
-| Family | Official implementation/reference | Current BasinForge status |
+| Family | Official implementation/reference | Current HydroStudio status |
 | --- | --- | --- |
 | GR3J, GR5J, GR6J | [INRAE GR models](https://webgr.inrae.fr/eng/tools/hydrological-models), [hydromodel](https://github.com/OuyangWenyu/hydromodel) | Runnable hydromodel variants; airGR equivalence unverified |
 | CemaNeige + GR models | [INRAE CemaNeige](https://webgr.inrae.fr/eng/tools/hydrological-models), [RavenPy](https://ravenpy.readthedocs.io/en/latest/notebooks/04_Emulating_hydrological_models.html) | Research only; not equivalent to standalone GR4J |
@@ -32,13 +32,13 @@ The six LuMod adapters use [LuMod](https://zaul_ae.gitlab.io/lumod-docs/). The o
 | CFE and TOPMODEL BMI | [NOAA NextGen model inventory](https://github.com/NOAA-OWP/NextGen-Info), [CFE](https://github.com/NOAA-OWP/cfe) | Research only; compiled engines and additional soil/catchment configuration |
 | HEC-HMS lumped configurations | [USACE features](https://www.hec.usace.army.mil/software/hec-hms/features.aspx) | External system, not a bundled open-source Python model; event/continuous options differ |
 
-The hydromodel package already offers multi-model calibration; BasinForge is **not the first** such package. RavenPy, hydromad, SuperflexPy, and SPOTPY also provide substantial modelling/calibration tools. The intended contribution here is explicit units/frequencies, lightweight prepared-array adapters, equal-weight shared-basin fitting, chronological validation, and reusable completed basin jobs.
+The hydromodel package already offers multi-model calibration; HydroStudio is **not the first** such package. RavenPy, hydromad, SuperflexPy, and SPOTPY also provide substantial modelling/calibration tools. The intended contribution here is explicit units/frequencies, lightweight prepared-array adapters, equal-weight shared-basin fitting, chronological validation, and reusable completed basin jobs.
 
 ## Complete 47-structure MARRMoT inventory
 
 Names, parameter counts, and store counts below are transcribed from the [official model-file directory](https://github.com/wknoben/MARRMoT/tree/master/MARRMoT/Models/Model%20files). MARRMoT explicitly notes that its standardized structures **resemble but are not identical to** the original models. Some names represent experimental/unnamed structures rather than separately established model families.
 
-**All entries below are integrated in BasinForge 0.2.0** under keys `MARRMOT_01` through `MARRMOT_47`, using the pinned v2 source and external Octave + optim. All 47 have controlled-forcing upstream parity and calibration-interface tests. This does not validate every model on real basins or guarantee convergence for arbitrary parameters. Source-derived parameter ranges/default midpoints need basin-specific judgment. The runtime is not bundled in the wheel.
+**All entries below are integrated in HydroStudio 0.2.0** under keys `MARRMOT_01` through `MARRMOT_47`, using the pinned v2 source and external Octave + optim. All 47 have controlled-forcing upstream parity and calibration-interface tests. This does not validate every model on real basins or guarantee convergence for arbitrary parameters. Source-derived parameter ranges/default midpoints need basin-specific judgment. The runtime is not bundled in the wheel.
 
 Daily P/PET are mm/step; mean temperature °C is required for IDs 06, 12, 30, 31, 32, 34, 35, 37, 41, 43, 44 and 45. Parameters `p01...` follow each source class's exact order; fixed initial stores `s01...` default to zero. Generic names avoid incorrectly assigning the same meanings/units to parameters across structures. See source-class comments before supplying bounds.
 

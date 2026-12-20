@@ -1,5 +1,5 @@
 function marrmot_worker(source_dir, package_list, communication_dir)
-% BasinForge protocol wrapper; upstream MARRMoT equations are unmodified.
+% HydroStudio protocol wrapper; upstream MARRMoT equations are unmodified.
 % Request data are JSON/MAT, never evaluated as executable source.
   warning('off', 'Octave:shadowed-function');
   if ~isempty(package_list)

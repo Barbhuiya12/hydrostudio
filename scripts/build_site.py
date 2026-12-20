@@ -12,16 +12,16 @@ import re
 import shutil
 import tempfile
 
-import basinforge
-from basinforge import __version__, list_models
+import hydrostudio
+from hydrostudio import __version__, list_models
 from sphinx.application import Sphinx
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "https://github.com/Barbhuiya12/basinforge-hydro"
+REPOSITORY = "https://github.com/Barbhuiya12/hydrostudio"
 
 
 def model_data():
-    manifest = json.loads((ROOT / "src/basinforge/marrmot_manifest.json").read_text())
+    manifest = json.loads((ROOT / "src/hydrostudio/marrmot_manifest.json").read_text())
     structures = {"MARRMOT_" + item["class_name"].split("_")[1]: item for item in manifest}
     models = list_models(include_optional=True)
     for model in models:
@@ -41,13 +41,13 @@ def model_data():
             source = "_vendor/hydromodel/" + key + ".py"
         else:
             source = "water_balance.py" if model["name"] == "ABCD" else "extended_models.py" if model["name"] == "SMART" else "models.py"
-        model["source"] = REPOSITORY + "/blob/main/src/basinforge/" + source
+        model["source"] = REPOSITORY + "/blob/main/src/hydrostudio/" + source
     return models
 
 
 def equation_sources(model):
     """Attach the exact executable equation code to its generated model page."""
-    package = ROOT / "src/basinforge"
+    package = ROOT / "src/hydrostudio"
     if model["backend"] != "octave":
         name = model["name"]
         if name in {"GR3J", "GR5J", "GR6J", "HYMOD_CLASSIC", "XAJ", "XAJ_MZ"}:
@@ -93,7 +93,7 @@ def reference_page(model):
         lines += [f"```{lexer}", source, "```", ""]
     if model["backend"] == "octave":
         lines += [":::{note}", "This standardized MARRMoT structure is not identical to the original named model. `p01...` follow exact source order; `s01...` are fixed initial stores, defaulting to zero. Octave + optim are required. Solver behavior can differ across runtime versions.", ":::", ""]
-    lines += ["## Simulation", "", "```python", "from basinforge import Basin, get_model", "", f'basin = Basin.from_csv("basin.csv", basin_id="A", area_km2=1200,', f'                       q_unit="m3/s", timestep="{model["timestep"]}")', f'q_mm = get_model("{name}").simulate(basin)', "q_m3s = basin.to_m3s(q_mm)", "```", "", "Supply your actual data and catchment area; temperature-dependent models require a temperature column. For non-daily models, choose an appropriate warmup in model steps.", "", "See [calibration](../calibration.md), [input requirements](../data.md), [sources](../credits.md) and [verification limitations](../study.md).", ""]
+    lines += ["## Simulation", "", "```python", "from hydrostudio import Basin, get_model", "", f'basin = Basin.from_csv("basin.csv", basin_id="A", area_km2=1200,', f'                       q_unit="m3/s", timestep="{model["timestep"]}")', f'q_mm = get_model("{name}").simulate(basin)', "q_m3s = basin.to_m3s(q_mm)", "```", "", "Supply your actual data and catchment area; temperature-dependent models require a temperature column. For non-daily models, choose an appropriate warmup in model steps.", "", "See [calibration](../calibration.md), [input requirements](../data.md), [sources](../credits.md) and [verification limitations](../study.md).", ""]
     return "\n".join(lines)
 
 
@@ -110,7 +110,7 @@ def build(output):
                 results.append({"model": cells[0], "training_nse": float(cells[1]), "validation_nse": float(cells[2]), "validation_kge": float(cells[3]), "seconds": float(cells[4].removesuffix(" s"))})
     if len(models) != 61 or len(results) != 5:
         raise ValueError("Unexpected registry/study count; review documentation before publishing.")
-    with tempfile.TemporaryDirectory(prefix="basinforge-docs-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="hydrostudio-docs-") as temporary:
         source = Path(temporary)
         shutil.copytree(ROOT / "docs/site", source, dirs_exist_ok=True)
         shutil.copy2(ROOT / "docs/conf.py", source / "conf.py")
@@ -141,9 +141,9 @@ def build(output):
         (model_dir / "index.md").write_text("\n".join(table))
         api = ["# API reference", "", "These entries are generated from the installed Python package. See the tutorials for complete workflows and required units.", ""]
         for name in ["Basin", "Model", "CalibrationConfig", "calibrate", "calibrate_many", "calibrate_shared", "compare_models", "calibrate_multistart", "run_experiment", "morris_sensitivity", "sobol_sensitivity", "simulate_ensemble", "export_report", "get_model", "list_models", "WaterDemand", "WaterUseConfig", "WaterUseResult", "WaterUseScenario", "simulate_water_use", "irrigation_demand", "domestic_demand", "managed_model", "managed_accounting", "run_water_network", "configure_marrmot", "check_marrmot", "marrmot_details", "close_marrmot"]:
-            obj = getattr(basinforge, name)
+            obj = getattr(hydrostudio, name)
             directive = "autoclass" if inspect.isclass(obj) else "autofunction"
-            api += ["## " + name, "", "```{eval-rst}", ".. " + directive + ":: basinforge." + name]
+            api += ["## " + name, "", "```{eval-rst}", ".. " + directive + ":: hydrostudio." + name]
             if inspect.isclass(obj):
                 api += ["   :members:"]
             api += ["```", ""]

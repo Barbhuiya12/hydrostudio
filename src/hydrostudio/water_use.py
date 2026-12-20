@@ -400,7 +400,7 @@ def managed_model(model="GR4J", *, scenarios):
     bounds = dict(base.bounds, wu_demand_scale=(0.0, 3.0), wu_consumption_scale=(0.0, 1.0),
                   wu_baseflow_fraction=(0.0, 1.0), wu_groundwater_recession=(0.0, 1.0))
     return Model(base.name + "_MANAGED", "daily", defaults, bounds,
-                 _ManagedRunner(base, scenarios), base.variant + "; BasinForge conceptual managed-water layer",
+                 _ManagedRunner(base, scenarios), base.variant + "; HydroStudio conceptual managed-water layer",
                  base.temperature_required, base.backend)
 
 

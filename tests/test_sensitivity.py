@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from basinforge import Basin, CalibrationConfig, Model, morris_sensitivity, run_experiment, sobol_sensitivity
+from hydrostudio import Basin, CalibrationConfig, Model, morris_sensitivity, run_experiment, sobol_sensitivity
 
 
 def problem():
@@ -56,7 +56,7 @@ def test_sobol_rejects_invalid_budgets(kwargs):
 
 
 def test_one_call_experiment_exports_complete_results(tmp_path):
-    from basinforge import get_model
+    from hydrostudio import get_model
 
     basin = replace(problem()[0], qobs=None)
     simulated = get_model("GR4J").simulate(basin)

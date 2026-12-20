@@ -14,7 +14,7 @@ import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from basinforge import Basin, CalibrationConfig, calibrate, calibrate_multistart, export_report, morris_sensitivity, sobol_sensitivity, __version__
+from hydrostudio import Basin, CalibrationConfig, calibrate, calibrate_multistart, export_report, morris_sensitivity, sobol_sensitivity, __version__
 
 
 def load_example(number):
@@ -104,7 +104,7 @@ def run(output, *, maxiter=100, samples=3000, popsize=10):
         figure.savefig(output / f"example-{number}-validation.png", dpi=160)
     pd.DataFrame(rows).to_csv(output / "metrics.csv", index=False)
     pd.DataFrame(parameters).to_csv(output / "parameters.csv", index=False)
-    provenance = {"basinforge_version": __version__, "dataset": "LuMod 0.1.3.0 load_example(1), load_example(2), load_example(3)", "pet": "LuMod GR4J default PET routine using example latitude", "observed_discharge_source_unit": "m3/s", "model": "GR4J", "objective": "nse", "warmup_steps": 365, "calibration_fraction": 0.7, "maxiter": maxiter, "popsize": popsize, "lhs_samples": samples, "seeds": [42, 43, 44], "selection": "minimum training loss; validation never selects candidates or seeds"}
+    provenance = {"hydrostudio_version": __version__, "dataset": "LuMod 0.1.3.0 load_example(1), load_example(2), load_example(3)", "pet": "LuMod GR4J default PET routine using example latitude", "observed_discharge_source_unit": "m3/s", "model": "GR4J", "objective": "nse", "warmup_steps": 365, "calibration_fraction": 0.7, "maxiter": maxiter, "popsize": popsize, "lhs_samples": samples, "seeds": [42, 43, 44], "selection": "minimum training loss; validation never selects candidates or seeds"}
     (output / "provenance.json").write_text(json.dumps(provenance, indent=2))
     sensitivity_results(output)
     checksums = {str(p.relative_to(output)): hashlib.sha256(p.read_bytes()).hexdigest() for p in output.rglob("*") if p.is_file()}

@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from basinforge import Basin, nse, kge, rmse, log_nse
-from basinforge.metrics import loss
+from hydrostudio import Basin, nse, kge, rmse, log_nse
+from hydrostudio.metrics import loss
 
 
 def test_units_daily_monthly_annual_and_leap_year():

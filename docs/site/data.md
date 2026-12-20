@@ -19,7 +19,7 @@ date,precipitation,pet,qobs,temperature
 ## Load a basin
 
 ```python
-from basinforge import Basin
+from hydrostudio import Basin
 
 basin = Basin.from_csv(
     "basin.csv", basin_id="catchment-A",

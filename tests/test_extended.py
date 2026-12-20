@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from basinforge import CalibrationConfig, calibrate, calibrate_multistart, export_report, get_model, list_models, simulate_ensemble
-from basinforge.water_balance import abcd_components
+from hydrostudio import CalibrationConfig, calibrate, calibrate_multistart, export_report, get_model, list_models, simulate_ensemble
+from hydrostudio.water_balance import abcd_components
 from test_models import make_basin
 from test_calibration import observed
 
@@ -102,7 +102,7 @@ def test_inventory_is_explicit_and_does_not_mutate_defaults():
 @pytest.mark.parametrize("name,key", [("GR3J", "gr3j"), ("GR5J", "gr5j"), ("GR6J", "gr6j"), ("HYMOD_CLASSIC", "hymod"), ("XAJ", "xaj"), ("XAJ_MZ", "xaj_mz")])
 def test_hydromodel_against_independent_checkout_reference(name, key):
     import pandas as pd
-    from basinforge import Basin
+    from hydrostudio import Basin
     reference = json.loads((Path(__file__).parent / "fixtures" / "upstream_outputs.json").read_text())
     forcing = reference["forcing"]
     basin = Basin("reference", pd.date_range("2000-01-01", periods=30), forcing["precipitation"], forcing["pet"])

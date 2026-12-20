@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from basinforge import Basin, get_model, list_models
+from hydrostudio import Basin, get_model, list_models
 
 
 def make_basin(model="GR4J", n=80, identifier="fixture", seed=12):

@@ -8,8 +8,13 @@ from .io import load_basins, summary_frame
 
 
 def main():
-    parser = argparse.ArgumentParser(description="BasinForge: lumped models, explicit units, reproducible calibration.")
+    parser = argparse.ArgumentParser(description="HydroStudio: interactive and reproducible lumped hydrological modeling.")
     commands = parser.add_subparsers(dest="command", required=True)
+    for app_cmd in ("app", "ui"):
+        app_parser = commands.add_parser(app_cmd, help="Launch the interactive HydroStudio web app")
+        app_parser.add_argument("--host", default="127.0.0.1", help="Host interface to bind (default: 127.0.0.1)")
+        app_parser.add_argument("--port", type=int, default=8000, help="Port to serve on (default: 8000)")
+        app_parser.add_argument("--no-browser", action="store_true", help="Do not open a web browser automatically")
     models_command = commands.add_parser("models", help="List Python adapters; --all also lists optional Octave adapters")
     models_command.add_argument("--all", action="store_true", help="Include 47 optional MARRMoT structures")
     doctor = commands.add_parser("doctor", help="Check Python versions and optional MARRMoT runtime")
@@ -53,6 +58,10 @@ def main():
             child.add_argument("--trajectories", type=int, default=12, help="Morris trajectory count")
             child.add_argument("--samples", type=int, default=256, help="Sobol power-of-two base sample count")
     args = parser.parse_args()
+    if args.command in {"app", "ui"}:
+        from .app.server import launch_app
+        launch_app(host=args.host, port=args.port, open_browser=not args.no_browser)
+        return
     if args.command == "models":
         print(json.dumps(list_models(include_optional=args.all), indent=2))
         return
@@ -60,7 +69,7 @@ def main():
         if args.command == "doctor":
             import platform
             from importlib.metadata import version
-            result = {"python": platform.python_version(), "basinforge": __import__("basinforge").__version__, "packages": {name: version(name) for name in ["numpy", "pandas", "scipy", "numba"]}, "python_adapters": len(list_models()), "optional_octave_adapters": 47}
+            result = {"python": platform.python_version(), "hydrostudio": __import__("hydrostudio").__version__, "packages": {name: version(name) for name in ["numpy", "pandas", "scipy", "numba", "fastapi", "uvicorn"]}, "python_adapters": len(list_models()), "optional_octave_adapters": 47}
             if args.check_marrmot:
                 description = check_marrmot(octave=args.octave, package_list=args.octave_package_list)
                 result["marrmot"] = {"status": "all classes instantiated; simulation not checked by doctor", "classes": len(description["models"]), "octave": description["octave_version"]}

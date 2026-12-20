@@ -8,7 +8,7 @@ from .models import Model
 
 def _hydromodel_run(basin, params, key):
     from ._vendor.hydromodel.model_config import MODEL_PARAM_DICT
-    function = getattr(import_module(f"basinforge._vendor.hydromodel.{ 'xaj' if key.startswith('xaj') else key}"), "xaj" if key.startswith("xaj") else key)
+    function = getattr(import_module(f"hydrostudio._vendor.hydromodel.{ 'xaj' if key.startswith('xaj') else key}"), "xaj" if key.startswith("xaj") else key)
     contract = MODEL_PARAM_DICT[key]
     forcing = np.column_stack((basin.precipitation, basin.pet))[:, None, :]
     vector = np.array([[params[name] for name in contract["param_name"]]])

@@ -7,8 +7,8 @@ import argparse
 import json
 from pathlib import Path
 
-from basinforge import Basin, CalibrationConfig, compare_models, export_report
-from basinforge.io import summary_frame
+from hydrostudio import Basin, CalibrationConfig, compare_models, export_report
+from hydrostudio.io import summary_frame
 
 
 def main():

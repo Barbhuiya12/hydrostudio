@@ -7,7 +7,7 @@ single-basin and multi-basin calibration, Morris/Sobol sensitivity and reports.
 No CWatM, Pywr, PCRaster or MODFLOW installation is required.
 
 Available since version 0.2.0. Install with
-`python -m pip install basinforge-hydro==0.2.0`.
+`python -m pip install hydrostudio==0.2.0`.
 
 ## Units and inputs
 
@@ -25,7 +25,7 @@ uniquely identify pumping, irrigation, consumption and return-flow parameters.
 
 ```python
 import pandas as pd
-from basinforge import WaterDemand, WaterUseConfig, simulate_water_use
+from hydrostudio import WaterDemand, WaterUseConfig, simulate_water_use
 
 dates = pd.date_range("2020-01-01", periods=365)
 demands = [
@@ -200,7 +200,7 @@ consistently; do not automatically classify all irrigation losses as consumed.
 ## One-call calibration, sensitivity and reporting
 
 ```python
-from basinforge import (Basin, CalibrationConfig, WaterDemand, WaterUseConfig,
+from hydrostudio import (Basin, CalibrationConfig, WaterDemand, WaterUseConfig,
                         WaterUseScenario, managed_model, run_experiment,
                         managed_accounting)
 
@@ -322,7 +322,7 @@ Well distance, aquifer transmissivity, drawdown, streambed resistance and
 spatial pumping impacts require a groundwater model such as MODFLOW or
 appropriate analytical depletion solutions.
 
-The implementation is original BasinForge code. Scientific design references:
+The implementation is original HydroStudio code. Scientific design references:
 
 - [CWatM water demand](https://cwatm.iiasa.ac.at/_modules/cwatm/hydrological_modules/water_demand/water_demand.html): sector demands, consumption and returns.
 - [PCR-GLOBWB 2](https://gmd.copernicus.org/articles/11/2429/2018/index.html): integrated withdrawals and water availability.

@@ -3,8 +3,8 @@
 ## Independent parameter vectors
 
 ```python
-from basinforge import CalibrationConfig, calibrate_many
-from basinforge.io import load_basins, summary_frame
+from hydrostudio import CalibrationConfig, calibrate_many
+from hydrostudio.io import load_basins, summary_frame
 
 config = CalibrationConfig(warmup=365, calibration_fraction=0.7, seed=42)
 
@@ -23,7 +23,7 @@ Each basin fits its own parameter vector. Processes use spawn, so protect applic
 ## Shared parameter vector
 
 ```python
-from basinforge import calibrate_shared
+from hydrostudio import calibrate_shared
 
 shared = calibrate_shared(basins, "GR4J", config)
 print(shared["parameters"])
@@ -34,7 +34,7 @@ One common vector is fitted with equal basin weights by default. Each basin reta
 ## Compare implementations
 
 ```python
-from basinforge import compare_models
+from hydrostudio import compare_models
 
 comparison = compare_models(
     basins, ["GR4J", "HYMOD_CLASSIC", "XAJ"],
@@ -51,7 +51,7 @@ Choose compatible time steps and fair forcing/validation contracts. Model names 
 ## Command line
 
 ```bash
-basinforge batch basins.csv --model GR4J --workers 4 --output results --resume
-basinforge compare basins.csv --models GR4J HYMOD_CLASSIC XAJ \
+hydrostudio batch basins.csv --model GR4J --workers 4 --output results --resume
+hydrostudio compare basins.csv --models GR4J HYMOD_CLASSIC XAJ \
   --workers 4 --output results --resume
 ```

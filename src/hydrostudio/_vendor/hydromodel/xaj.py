@@ -13,9 +13,9 @@ import numpy as np
 from numba import jit
 from scipy.special import gamma
 
-from basinforge._vendor.hydromodel.model_config import get_model_param_config
-from basinforge._vendor.hydromodel.unit_hydrograph import uh_conv
-from basinforge._vendor.hydromodel.param_utils import process_parameters
+from hydrostudio._vendor.hydromodel.model_config import get_model_param_config
+from hydrostudio._vendor.hydromodel.unit_hydrograph import uh_conv
+from hydrostudio._vendor.hydromodel.param_utils import process_parameters
 
 PRECISION = 1e-5
 

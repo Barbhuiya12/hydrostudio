@@ -2,7 +2,7 @@
 
 This is a developer tool, not a synthetic-observation demonstration. The
 forcing fixture is controlled and explicitly artificial; expected simulations
-are calculated by upstream code, not by the BasinForge adapters.
+are calculated by upstream code, not by the HydroStudio adapters.
 """
 import argparse
 import importlib
@@ -50,11 +50,11 @@ def main():
         output = function(np.column_stack((precipitation, pet))[:, None, :], np.array([[parameters[name] for name in metadata["param_name"]]]), warmup_length=0, normalized_params=False, param_config={key: metadata}, name=key, time_interval_hours=24)[0][:, 0, 0]
         python_models[key] = {"parameters": parameters, "qsim_mm": output.tolist()}
     quote = lambda path: "'" + str(path).replace("'", "''") + "'"
-    with tempfile.TemporaryDirectory(prefix="basinforge-reference-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="hydrostudio-reference-") as temporary:
         source = Path(temporary) / "forcing.mat"
         target = Path(temporary) / "reference.mat"
         savemat(source, {"forcing": np.column_stack((precipitation, pet, temperature))})
-        # One-shot upstream call. No BasinForge MATLAB wrapper or model code
+        # One-shot upstream call. No HydroStudio MATLAB wrapper or model code
         # is on the Octave search path in this independent reference run.
         expression = f"warning('off','Octave:shadowed-function'); pkg('local_list',{quote(args.package_list)}); addpath(genpath({quote(args.marrmot / 'MARRMoT')})); load({quote(source)}); files=dir(fullfile({quote(args.marrmot / 'MARRMoT' / 'Models' / 'Model files')},'m_*.m')); reference=struct(); for i=1:length(files); classname=files(i).name(1:end-2); if isempty(regexp(classname,'^m_[0-9][0-9]_.*_[0-9]+p_[0-9]+s$','once')); continue; end; rng(0,'twister'); m=feval(classname); m.delta_t=1; m.input_climate=forcing; m.theta=mean(m.parRanges,2); m.S0=zeros(m.numStores,1); m.solver_opts=[]; reference.(classname)=m.get_streamflow(); end; save('-mat7-binary',{quote(target)},'reference');"
         environment = os.environ.copy()

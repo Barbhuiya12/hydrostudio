@@ -1,10 +1,10 @@
-# Welcome to BasinForge’s documentation!
+# Welcome to HydroStudio’s documentation!
 
-BasinForge is an open-source Python package for running and calibrating lumped hydrological models for **one basin or multiple basins**. These pages are intended for teaching, study and reproducible research.
+HydroStudio is an open-source Python package for running and calibrating lumped hydrological models for **one basin or multiple basins**. These pages are intended for teaching, study and reproducible research.
 
 The package provides 14 Python model implementations and 47 optional MARRMoT structures through Octave. Model names, variants, time steps and parameter bounds are documented separately.
 
-Start with the [Quick Start](quickstart.md), browse the [model reference](models/index.md), follow the [tutorials](tutorials.md), or inspect the [Python API](api.md). Source code is available on [GitHub](https://github.com/Barbhuiya12/basinforge-hydro).
+Start with the [Quick Start](quickstart.md), browse the [model reference](models/index.md), follow the [tutorials](tutorials.md), or inspect the [Python API](api.md). Source code is available on [GitHub](https://github.com/Barbhuiya12/hydrostudio).
 
 :::{note}
 These are 61 selectable implementations/structures, not 61 distinct original model families or every published lumped model. MARRMoT structures resemble, but are not identical to, their original namesakes.
@@ -26,20 +26,20 @@ These are 61 selectable implementations/structures, not 61 distinct original mod
 ## Quick installation
 
 ```bash
-git clone https://github.com/Barbhuiya12/basinforge-hydro.git
-cd basinforge-hydro
+git clone https://github.com/Barbhuiya12/hydrostudio.git
+cd hydrostudio
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-basinforge models
+hydrostudio models
 ```
 
-Windows activation: `.venv\Scripts\activate`. Python 3.11 or later is required. Install the release with `pip install basinforge-hydro==0.2.0`; see [Installation](installation.md) for Octave and development setup.
+Windows activation: `.venv\Scripts\activate`. Python 3.11 or later is required. Install the release with `pip install hydrostudio==0.2.0`; see [Installation](installation.md) for Octave and development setup.
 
 ## Basic example
 
 ```python
-from basinforge import Basin, CalibrationConfig, calibrate, get_model
+from hydrostudio import Basin, CalibrationConfig, calibrate, get_model
 
 basin = Basin.from_csv(
     "basin.csv", basin_id="my-basin", area_km2=1200,
@@ -76,4 +76,4 @@ The file and basin area above illustrate the API; supply your catchment data and
 
 Adapter/reference tests establish implementation consistency, not predictive performance for your basin. Parameter-scenario spread is not a calibrated uncertainty interval. The current evidence and numerical limitations are documented in the [verification study](study.md).
 
-BasinForge is maintained by [Barbhuiya12](https://github.com/Barbhuiya12), independently of the upstream model authors. Cite the actual model implementation and scientific papers, not just this workflow package. [Sources and licenses](credits.md) identify LuMod, hydromodel, SMARTpy, MARRMoT and the ABCD equations. The project is GPL-3.0-only.
+HydroStudio is maintained by [Barbhuiya12](https://github.com/Barbhuiya12), independently of the upstream model authors. Cite the actual model implementation and scientific papers, not just this workflow package. [Sources and licenses](credits.md) identify LuMod, hydromodel, SMARTpy, MARRMoT and the ABCD equations. The project is GPL-3.0-only.

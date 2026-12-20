@@ -1,26 +1,46 @@
-# BasinForge
+# HydroStudio
 
-Lumped hydrological simulation, calibration and sensitivity analysis for single and multiple catchments.
+Interactive and reproducible lumped hydrological modeling, calibration, sensitivity analysis, and water-use allocation — packaged with a built-in web app so anyone can run it locally with zero setup.
 
-[![Python tests](https://github.com/Barbhuiya12/basinforge-hydro/actions/workflows/tests.yml/badge.svg)](https://github.com/Barbhuiya12/basinforge-hydro/actions/workflows/tests.yml)
-[![Documentation](https://github.com/Barbhuiya12/basinforge-hydro/actions/workflows/pages.yml/badge.svg)](https://barbhuiya12.github.io/basinforge-hydro/)
-[![PyPI](https://img.shields.io/pypi/v/basinforge-hydro)](https://pypi.org/project/basinforge-hydro/)
+[![PyPI](https://img.shields.io/pypi/v/hydrostudio)](https://pypi.org/project/hydrostudio/)
+[![Python](https://img.shields.io/pypi/pyversions/hydrostudio)](https://pypi.org/project/hydrostudio/)
+[![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-[Documentation](https://barbhuiya12.github.io/basinforge-hydro/) · [Quick start](https://barbhuiya12.github.io/basinforge-hydro/quickstart.html) · [Case study](https://barbhuiya12.github.io/basinforge-hydro/case-study.html) · [Release 0.2.0](https://github.com/Barbhuiya12/basinforge-hydro/releases/tag/v0.2.0)
+## Install and launch the web app
 
-![Observed flow and calibrated GR4J simulations from the LuMod example 2 case study](https://raw.githubusercontent.com/Barbhuiya12/basinforge-hydro/main/docs/site/case-study-results/example-2-validation.png)
+Requires Python 3.11 or later. No Node.js installation is required at runtime — the compiled web UI is bundled directly inside the package.
 
-*First validation year for LuMod example 2: observed flow and fits from differential evolution, Latin-hypercube search and multi-start calibration. [Explore the case study](https://barbhuiya12.github.io/basinforge-hydro/case-study.html).*
+```bash
+python -m pip install hydrostudio
+hydrostudio app
+```
 
-## Features
+`hydrostudio app` (or `hydrostudio ui`) starts the local FastAPI workbench and opens it in your browser. Use built-in sample catchments to explore all 14 Python hydrological models in one click, or upload your own CSV forcing data.
 
-- 14 Python model implementations and 47 optional MARRMoT structures.
-- Single-basin, parallel multi-basin and shared-parameter calibration.
-- Differential evolution, Latin-hypercube search and multi-start fitting.
-- Chronological calibration and validation with NSE, KGE, RMSE and log NSE.
-- Morris and Sobol sensitivity analysis.
-- Saved parameters, simulations, hydrographs and HTML reports.
-- Daily surface/groundwater withdrawals, delayed returns and priority/LP allocation.
+```bash
+hydrostudio app --host 127.0.0.1 --port 8000 --no-browser
+hydrostudio doctor
+```
+
+## What's inside the web app
+
+1. **Data & Catchments**: 1-click built-in sample loaders (daily temperate, daily alpine snow, monthly, and annual), flexible CSV upload with column preview/mapping and unit selector (`mm` / `m3/s`), catchment summary stats, and interactive forcing explorer (rainfall hyetograph, PET, observed discharge, temperature).
+2. **Model Explorer & Live Simulator**: Choose any compatible model, adjust parameters with live sliders, and inspect instant hydrographs, Flow Duration Curves, scatter plots, monthly regimes, and live NSE/KGE/RMSE/log-NSE metrics. Export simulations to CSV.
+3. **Calibration Studio**: Run Differential Evolution (`de`), Latin Hypercube Search (`lhs`), or multi-start calibration with single or weighted multi-objective losses, warmup and chronological split controls, parameter bounds/locking, live convergence plot, shaded warmup/calibration/validation hydrograph, "Send to Simulator", and one-click ZIP report export.
+4. **Model Arena**: Compare multiple models across one or more loaded catchments with a ranked leaderboard, overlaid hydrographs, and CSV export.
+5. **Sensitivity Lab**: Interactive Morris screening (`mu*` vs `sigma`) and variance-based Sobol indices (`S1` & `ST` with 95% bootstrap confidence intervals).
+6. **Water-Use & Allocation Lab**: Visual sector builder (Domestic, Irrigation, Industrial, and custom sectors) with presets, reservoir/groundwater/environmental flow controls, Priority vs LP allocation toggle, natural vs managed outflow comparison, storage trajectories, sector supply/unmet breakdown, and exact mass-balance verification.
+
+## Models & features
+
+- **14 native Python hydrological models** (no external runtime required).
+- **47 optional daily MARRMoT v2 structures** via Octave and its `optim` package.
+- **Built-in sample catchments** via `hydrostudio.samples` (`list_samples`, `load_sample`).
+- Single-basin, parallel multi-basin, and shared-parameter calibration.
+- Differential evolution, Latin hypercube search, and multi-start fitting.
+- Chronological calibration/validation with NSE, KGE, RMSE, and log NSE.
+- Morris and Sobol global sensitivity analysis.
+- Daily surface/groundwater withdrawals, delayed returns, reservoir regulation, and priority/LP allocation.
 
 | Time step | Python models |
 | --- | --- |
@@ -28,44 +48,31 @@ Lumped hydrological simulation, calibration and sensitivity analysis for single 
 | Monthly | GR2M, ABCD |
 | Annual | GR1A |
 
-The 47 optional daily MARRMoT structures require Octave and its `optim` package. See the [model reference](https://barbhuiya12.github.io/basinforge-hydro/models/index.html) for equations, parameters and implementation details.
+## Python quick start
 
-## Install
-
-Requires Python 3.11 or later. Install the 0.2.0 release with pip:
-
-```bash
-python -m pip install basinforge-hydro==0.2.0
-basinforge doctor
-```
-
-For an editable installation:
-
-```bash
-git clone https://github.com/Barbhuiya12/basinforge-hydro.git
-cd basinforge-hydro
-python -m pip install -e .
-```
-
-The native [water-use module](https://barbhuiya12.github.io/basinforge-hydro/water-use.html) includes equations, single/connected-basin accounting and calibration examples.
-
-## Try the example data
-
-From the checkout above, run the three-catchment LuMod case study:
-
-```bash
-python -m pip install -e '.[reference]'
-python examples/lumod_case_study.py --output lumod-case-study
-```
-
-This creates fitted parameters, simulations, hydrographs, sensitivity plots and reports for every supported calibration search. Choose a new output directory.
-
-## Quick start
-
-Calibrate GR4J, analyze parameter sensitivity and export a hydrograph report in one call:
+Explore using built-in sample data right away:
 
 ```python
-from basinforge import Basin, CalibrationConfig, run_experiment
+from hydrostudio import load_sample, CalibrationConfig, run_experiment
+
+basin = load_sample("temperate_daily")
+
+study = run_experiment(
+    basin,
+    "GR4J",
+    CalibrationConfig(warmup=365, calibration_fraction=0.7, seed=42),
+    sensitivity="morris",
+    output="study-greenfield",
+)
+
+print(study["fit"].parameters)
+print(study["fit"].validation_metrics)
+```
+
+Or load your own CSV forcing file (`date, precipitation, pet, qobs`, plus `temperature` for temperature-dependent models like `HBV`):
+
+```python
+from hydrostudio import Basin, CalibrationConfig, run_experiment
 
 basin = Basin.from_csv(
     "basin.csv",
@@ -82,43 +89,38 @@ study = run_experiment(
     sensitivity="morris",
     output="study-A",
 )
-
-print(study["fit"].parameters)
-print(study["fit"].validation_metrics)
 ```
 
-Your results are saved together:
+## CLI commands
 
-```text
-study-A/
-├── fit/
-│   ├── fit.json
-│   └── simulation.csv
-├── report/
-│   ├── index.html
-│   ├── diagnostics.png
-│   └── summary.json
-└── sensitivity.json
-```
-
-Open `study-A/report/index.html` to inspect the hydrograph, flow-duration curve and calibration/validation scores.
-
-Supply your own CSV and catchment area. Use `date, precipitation, pet, qobs` columns; temperature-dependent models also need `temperature`. Precipitation and PET are mm per model step. Set the observed discharge unit explicitly and choose a warmup appropriate to the model's time step. Output directories must be new.
-
-The same workflow is available from the command line:
+All scientific CLI commands are preserved alongside the new web app commands:
 
 ```bash
-basinforge experiment basin.csv --area 1200 --q-unit m3/s \
-  --model GR4J --warmup 365 --calibration-fraction 0.7 \
-  --sensitivity morris --output study-A
+hydrostudio app                          # Launch interactive web app (alias: ui)
+hydrostudio doctor                       # Check Python dependencies and optional MARRMoT runtime
+hydrostudio models [--all]               # List Python models (or all 61 including MARRMoT)
+hydrostudio run <csv> --area 1200 ...    # Forward simulation
+hydrostudio calibrate <csv> ...          # Single- or multi-start calibration
+hydrostudio experiment <csv> ...         # Calibrate + sensitivity + HTML report
+hydrostudio batch <manifest.csv> ...     # Multi-basin calibration
+hydrostudio compare <manifest.csv> ...   # Multi-basin, multi-model comparison
 ```
 
-See the [input guide](https://barbhuiya12.github.io/basinforge-hydro/data.html), [calibration guide](https://barbhuiya12.github.io/basinforge-hydro/calibration.html) and [multi-basin guide](https://barbhuiya12.github.io/basinforge-hydro/multi-basin.html) for other workflows.
+## Development install
 
-## LuMod case study
+```bash
+git clone https://github.com/Barbhuiya12/hydrostudio.git
+cd hydrostudio
+python -m pip install -e ".[dev]"
+pytest
+```
 
-The [case study](https://barbhuiya12.github.io/basinforge-hydro/case-study.html) compares all supported calibration searches on three LuMod example catchments. It includes calibration and validation scores, observed and simulated hydrographs, Morris/Sobol sensitivity plots, and downloadable parameters and simulations.
+To rebuild the frontend bundle (source in `frontend/`):
+
+```bash
+cd frontend && npm install && npm run build
+```
 
 ## License and credits
 
-BasinForge is distributed under [GPL-3.0-only](LICENSE). It incorporates scientific implementations from LuMod, hydromodel, SMARTpy and MARRMoT with retained licenses and attribution. See [third-party credits](THIRD_PARTY.md) for sources and model citations.
+HydroStudio is distributed under [GPL-3.0-only](LICENSE). It incorporates scientific implementations from LuMod, hydromodel, SMARTpy, and MARRMoT with retained licenses and attribution. See [third-party credits](THIRD_PARTY.md) for sources and model citations.

@@ -5,12 +5,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from basinforge import (WaterDemand, WaterUseConfig, WaterUseScenario,
+from hydrostudio import (WaterDemand, WaterUseConfig, WaterUseScenario,
                        simulate_water_use, managed_model, managed_accounting,
                        run_water_network, irrigation_demand, domestic_demand,
                        CalibrationConfig, calibrate, calibrate_many, calibrate_shared,
                        run_experiment, get_model, list_models, sobol_sensitivity)
-from basinforge.calibration import fingerprint
+from hydrostudio.calibration import fingerprint
 from test_models import make_basin
 
 

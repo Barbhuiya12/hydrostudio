@@ -7,17 +7,17 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from basinforge import Basin, CalibrationConfig, calibrate, calibrate_many, check_marrmot, get_model, marrmot_details
-from basinforge.marrmot import EngineUnavailableError, MarrmotRunner
+from hydrostudio import Basin, CalibrationConfig, calibrate, calibrate_many, check_marrmot, get_model, marrmot_details
+from hydrostudio.marrmot import EngineUnavailableError, MarrmotRunner
 from test_models import make_basin
 
 
-enabled = os.environ.get("BASINFORGE_TEST_MARRMOT") == "1"
-integration = pytest.mark.skipif(not enabled, reason="Set BASINFORGE_TEST_MARRMOT=1 with octave-cli + optim installed")
+enabled = os.environ.get("HYDROSTUDIO_TEST_MARRMOT") == "1"
+integration = pytest.mark.skipif(not enabled, reason="Set HYDROSTUDIO_TEST_MARRMOT=1 with octave-cli + optim installed")
 
 
 def test_missing_external_runtime_has_actionable_error():
-    runner = MarrmotRunner("m_01_collie1_1p_1s", 1, 1, executable="basinforge-nonexistent-octave")
+    runner = MarrmotRunner("m_01_collie1_1p_1s", 1, 1, executable="hydrostudio-nonexistent-octave")
     with pytest.raises(EngineUnavailableError, match="requires octave-cli"):
         runner(make_basin(), {"p01": 1000, "s01": 0})
 

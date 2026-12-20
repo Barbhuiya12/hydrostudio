@@ -2,7 +2,7 @@
 
 Start with the [LuMod case study](case-study.md), which compares all supported calibration searches on three example catchments, with hydrographs, sensitivity analyses, parameters and downloadable results.
 
-To reproduce the case study from a checkout, install `pip install -e '.[reference]'` to access the LuMod example datasets and PET routine. The Python model kernels themselves run with BasinForge's core dependencies.
+To reproduce the case study from a checkout, install `pip install -e '.[reference]'` to access the LuMod example datasets and PET routine. The Python model kernels themselves run with HydroStudio's core dependencies.
 
 ## Three-basin calibration
 
@@ -27,7 +27,7 @@ For the optional Octave engine, add `MARRMOT_29` to `--models` after installing 
 ## Hydrograph and flow-duration reports
 
 ```python
-from basinforge import export_report
+from hydrostudio import export_report
 export_report(basin, fit, "results/A-report")
 ```
 
@@ -36,7 +36,7 @@ The report checks that the basin/model/config match the fitted result. It contai
 ## Parameter-scenario ensemble
 
 ```python
-from basinforge import calibrate_multistart, simulate_ensemble
+from hydrostudio import calibrate_multistart, simulate_ensemble
 
 search = calibrate_multistart(basin, "GR4J", config, seeds=(42, 43, 44))
 ensemble = simulate_ensemble(

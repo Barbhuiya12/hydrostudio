@@ -41,8 +41,8 @@ def test_site_registry_results_links_and_no_overwrite(tmp_path):
             for key, value in attributes:
                 if key in {"href", "src"} and value and not value.startswith(("https:", "http:", "#", "mailto:")):
                     target = value.split("#")[0].split("?")[0]
-                    if target.startswith("/basinforge-hydro/"):
-                        resolved = destination / target.removeprefix("/basinforge-hydro/")
+                    if target.startswith("/hydrostudio/"):
+                        resolved = destination / target.removeprefix("/hydrostudio/")
                     else:
                         resolved = self.directory / target
                     assert resolved.exists(), f"Missing local link {value}"

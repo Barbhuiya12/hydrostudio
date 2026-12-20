@@ -2,8 +2,8 @@
 import numpy as np
 from numba import jit
 
-from basinforge._vendor.hydromodel.model_config import get_model_param_config
-from basinforge._vendor.hydromodel.param_utils import process_parameters
+from hydrostudio._vendor.hydromodel.model_config import get_model_param_config
+from hydrostudio._vendor.hydromodel.param_utils import process_parameters
 
 
 def hymod(

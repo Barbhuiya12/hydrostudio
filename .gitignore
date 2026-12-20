@@ -10,3 +10,5 @@ results/
 _site*/
 octave-workspace
 node_modules/
+frontend/node_modules/
+frontend/dist/

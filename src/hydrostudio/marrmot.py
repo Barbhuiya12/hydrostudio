@@ -39,7 +39,7 @@ class _Session:
         if executable is None:
             raise EngineUnavailableError("MARRMoT requires octave-cli and Octave's optim package. Install them or call configure_marrmot(octave='/path/to/octave-cli', package_list='/path/to/local-list').")
         self.timeout = timeout
-        self.workspace = tempfile.TemporaryDirectory(prefix="basinforge-marrmot-")
+        self.workspace = tempfile.TemporaryDirectory(prefix="hydrostudio-marrmot-")
         self.directory = Path(self.workspace.name)
         self.forcing_owner = None
         self.diagnostic = []
@@ -124,8 +124,8 @@ _FINALIZER_PIDS = set()
 
 
 def _session(executable=None, package_list=None, timeout=300):
-    executable = executable or os.environ.get("BASINFORGE_OCTAVE", "octave-cli")
-    package_list = package_list or os.environ.get("BASINFORGE_OCTAVE_PACKAGE_LIST")
+    executable = executable or os.environ.get("HYDROSTUDIO_OCTAVE") or os.environ.get("BASINFORGE_OCTAVE", "octave-cli")
+    package_list = package_list or os.environ.get("HYDROSTUDIO_OCTAVE_PACKAGE_LIST") or os.environ.get("BASINFORGE_OCTAVE_PACKAGE_LIST")
     key = (os.getpid(), executable, package_list, timeout)
     with _SESSIONS_LOCK:
         current = _SESSIONS.get(key)

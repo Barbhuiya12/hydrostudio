@@ -22,7 +22,7 @@ All jobs completed without errors. The optimizer reported convergence, which is 
 `python benchmarks/compare_lumod.py`: GR4J, LuMod example 2 (3,287 daily steps), identical forcing and parameters, parity checked, JIT warmed, 20 repetitions, macOS ARM64, Python 3.14.3.
 
 - LuMod public API median: 0.571 ms.
-- Prepared-array BasinForge adapter median: 0.220 ms.
+- Prepared-array HydroStudio adapter median: 0.220 ms.
 - Ratio: 2.59× for this particular warmed workload.
 
 The difference is primarily wrapper overhead; equations are the same upstream kernels. This does not demonstrate universally faster calibration or linear multi-process scaling. Process startup/JIT and hardware affect results.
@@ -31,17 +31,17 @@ The difference is primarily wrapper overhead; equations are the same upstream ke
 
 `python -m pytest -q` covers the Python engines, unit conversions and leap years, forcing continuity, missing-observation handling, deterministic seeds, training/validation isolation, common-vector fitting, serial/process agreement, completed-job resume fingerprints, incompatible model rejection, actual record calibration, CLI/no-overwrite behavior, multi-start selection, scenario quantiles and report fingerprint/HTML escaping. The six added hydromodel kernels are compared to independent pinned upstream checkout outputs. SMART is checked against hourly upstream execution; monthly ABCD against a literal quadratic reference and step-by-step storage conservation.
 
-The suite provides optional Octave integration tests. Enable them with `BASINFORGE_TEST_MARRMOT=1`; use `BASINFORGE_OCTAVE` and `BASINFORGE_OCTAVE_PACKAGE_LIST` for a nonstandard installation.
+The suite provides optional Octave integration tests. Enable them with `HYDROSTUDIO_TEST_MARRMOT=1`; use `HYDROSTUDIO_OCTAVE` and `HYDROSTUDIO_OCTAVE_PACKAGE_LIST` for a nonstandard installation.
 
 Final development run: **145 tests passed in 44.22 seconds**, with the optional Octave integration enabled. This is one macOS ARM64/Python 3.14.3/Octave 10.3.0 environment; Linux CI workflows are supplied but have not been run remotely. Cross-platform and cross-solver-version results are not certified by this local run.
 
 Publishing checks subsequently passed 146 tests locally, including the site builder; GitHub's Python 3.11/3.13/3.14 jobs passed. The first Linux Octave run found one cross-runtime regression difference in MARRMOT_33, up to 2.96e-5 mm on the controlled fixture, rather than an interface failure. Its stored-reference comparison now uses an explicitly documented 1e-4 mm absolute envelope; the other 46 structures retain 1e-8 mm absolute / 1e-7 relative tolerances. Public discharge validation is unchanged: materially negative flows are rejected. The stored reference is not an exact floating-point oracle across all BLAS/Octave versions.
 
-`python -m build` generates a wheel/source archive including model MATLAB sources, the parameter manifest, worker wrapper and retained licenses. Version 0.1.0 is published on [PyPI](https://pypi.org/project/basinforge-hydro/0.1.0/). No independent equivalence to airGR or the original HBV-light executable is claimed.
+`python -m build` generates a wheel/source archive including model MATLAB sources, the parameter manifest, worker wrapper and retained licenses. Version 0.1.0 is published on [PyPI](https://pypi.org/project/hydrostudio/0.1.0/). No independent equivalence to airGR or the original HBV-light executable is claimed.
 
 ## Optional MARRMoT verification
 
-On this development machine, Octave 10.3.0 with optim 1.6.3, statistics 1.7.7 and struct 1.0.18 was installed in a temporary portable environment. All 47 structures are tested against separately invoked official source at revision `eeb7e152d4bc194a6fa9407e3d79e2e29ba7e201`. Reference generation uses `benchmarks/generate_references.py` with independent source checkouts, not the BasinForge adapter. Controlled forcing is explicitly artificial, not observed data. A fixed solver restart seed is applied in both reference and adapter runs.
+On this development machine, Octave 10.3.0 with optim 1.6.3, statistics 1.7.7 and struct 1.0.18 was installed in a temporary portable environment. All 47 structures are tested against separately invoked official source at revision `eeb7e152d4bc194a6fa9407e3d79e2e29ba7e201`. Reference generation uses `benchmarks/generate_references.py` with independent source checkouts, not the HydroStudio adapter. Controlled forcing is explicitly artificial, not observed data. A fixed solver restart seed is applied in both reference and adapter runs.
 
 All 47 also enter single-parameter, two-candidate calibration on a short wet fixture, including chronological holdout. These are interface checks, not effective full-model calibrations. Additional tests check full-history continuity, diagnostics, spawned multi-basin agreement and request-history-independent fallback solves. Upstream MARRMOT_33 produces roughly −1.6e-6 mm on the dry/empty-store reference fixture: raw parity is checked and the public simulation API is explicitly tested to reject that invalid discharge. It is not silently clipped. Arbitrary forcing/parameter combinations can still fail upstream numerical solvers.
 

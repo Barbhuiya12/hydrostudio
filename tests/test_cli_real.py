@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from basinforge import Basin, CalibrationConfig, calibrate
-from basinforge.cli import main
+from hydrostudio import Basin, CalibrationConfig, calibrate
+from hydrostudio.cli import main
 from test_calibration import observed
 
 
@@ -28,7 +28,7 @@ def test_cli_simulation_fit_and_no_overwrite(tmp_path, monkeypatch, capsys):
     source = tmp_path / "basin.csv"
     pd.DataFrame({"date": basin.dates, "precipitation": basin.precipitation, "pet": basin.pet, "qobs": basin.qobs}).to_csv(source, index=False)
     output = tmp_path / "simulation.csv"
-    command = ["basinforge", "run", str(source), "--area", "150", "--output", str(output)]
+    command = ["hydrostudio", "run", str(source), "--area", "150", "--output", str(output)]
     monkeypatch.setattr(sys, "argv", command)
     main()
     simulation = pd.read_csv(output)
@@ -38,7 +38,7 @@ def test_cli_simulation_fit_and_no_overwrite(tmp_path, monkeypatch, capsys):
         main()
     assert error.value.code == 2
     fit_path = tmp_path / "fit"
-    monkeypatch.setattr(sys, "argv", ["basinforge", "calibrate", str(source), "--area", "150", "--warmup", "10", "--calibration-fraction", "0.7", "--maxiter", "0", "--output", str(fit_path)])
+    monkeypatch.setattr(sys, "argv", ["hydrostudio", "calibrate", str(source), "--area", "150", "--warmup", "10", "--calibration-fraction", "0.7", "--maxiter", "0", "--output", str(fit_path)])
     main()
     metadata = json.loads((fit_path / "fit.json").read_text())
     assert metadata["config"]["calibration_fraction"] == 0.7
@@ -47,16 +47,16 @@ def test_cli_simulation_fit_and_no_overwrite(tmp_path, monkeypatch, capsys):
 
 
 def test_cli_actual_models(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["basinforge", "models"])
+    monkeypatch.setattr(sys, "argv", ["hydrostudio", "models"])
     main()
     assert len(json.loads(capsys.readouterr().out)) == 14
 
 
 def test_cli_optional_inventory_and_doctor(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["basinforge", "models", "--all"])
+    monkeypatch.setattr(sys, "argv", ["hydrostudio", "models", "--all"])
     main()
     assert len(json.loads(capsys.readouterr().out)) == 61
-    monkeypatch.setattr(sys, "argv", ["basinforge", "doctor"])
+    monkeypatch.setattr(sys, "argv", ["hydrostudio", "doctor"])
     main()
     description = json.loads(capsys.readouterr().out)
     assert description["python_adapters"] == 14
@@ -71,7 +71,7 @@ def test_cli_multistart_with_report(tmp_path, monkeypatch, capsys):
     source = tmp_path / "basin.csv"
     pd.DataFrame({"date": basin.dates, "precipitation": basin.precipitation, "pet": basin.pet, "qobs": basin.qobs}).to_csv(source, index=False)
     output = tmp_path / "multi"
-    monkeypatch.setattr(sys, "argv", ["basinforge", "calibrate", str(source), "--area", "150", "--warmup", "10", "--calibration-fraction", ".7", "--maxiter", "0", "--starts", "2", "--report", "--output", str(output)])
+    monkeypatch.setattr(sys, "argv", ["hydrostudio", "calibrate", str(source), "--area", "150", "--warmup", "10", "--calibration-fraction", ".7", "--maxiter", "0", "--starts", "2", "--report", "--output", str(output)])
     main()
     trials = json.loads((output / "multistart.json").read_text())["trials"]
     best = json.loads((output / "fit.json").read_text())
@@ -85,7 +85,7 @@ def test_cli_one_call_experiment(tmp_path, monkeypatch, capsys):
     source = tmp_path / "basin.csv"
     pd.DataFrame({"date": basin.dates, "precipitation": basin.precipitation, "pet": basin.pet, "qobs": basin.qobs}).to_csv(source, index=False)
     output = tmp_path / "study"
-    monkeypatch.setattr(sys, "argv", ["basinforge", "experiment", str(source), "--area", "150", "--warmup", "10", "--calibration-fraction", ".7", "--maxiter", "0", "--starts", "2", "--trajectories", "2", "--output", str(output)])
+    monkeypatch.setattr(sys, "argv", ["hydrostudio", "experiment", str(source), "--area", "150", "--warmup", "10", "--calibration-fraction", ".7", "--maxiter", "0", "--starts", "2", "--trajectories", "2", "--output", str(output)])
     main()
     response = json.loads(capsys.readouterr().out)
     assert response["model"] == "GR4J"
@@ -94,3 +94,15 @@ def test_cli_one_call_experiment(tmp_path, monkeypatch, capsys):
     assert (output / "report/index.html").exists()
     assert (output / "sensitivity.json").exists()
     assert json.loads((output / "sensitivity.json").read_text())["trajectories"] == 2
+
+
+@pytest.mark.parametrize("subcommand", ["app", "ui"])
+def test_cli_app_help(subcommand, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["hydrostudio", subcommand, "--help"])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 0
+    out = capsys.readouterr().out
+    assert "--host" in out
+    assert "--port" in out
+    assert "--no-browser" in out

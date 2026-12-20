@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from basinforge import CalibrationConfig, calibrate, calibrate_many, calibrate_shared, compare_models, get_model
+from hydrostudio import CalibrationConfig, calibrate, calibrate_many, calibrate_shared, compare_models, get_model
 from test_models import make_basin
 
 

@@ -3,7 +3,7 @@
 ## Single basin
 
 ```python
-from basinforge import Basin, CalibrationConfig, calibrate
+from hydrostudio import Basin, CalibrationConfig, calibrate
 
 basin = Basin.from_csv("basin.csv", basin_id="A", area_km2=1200, q_unit="m3/s")
 config = CalibrationConfig(
@@ -35,7 +35,7 @@ Alternatively set `calibration_end="2015-12-31"` and optionally `validation_star
 Both analyses use the configured calibration bounds and score only training observations after warmup. They rerun models with fresh initial states, use independent uniform parameter samples, and do not report posterior or predictive uncertainty. Narrow bounds explicitly if the full supported model range is scientifically inappropriate. More details: [equation definitions](equations.md).
 
 ```python
-from basinforge import morris_sensitivity, sobol_sensitivity
+from hydrostudio import morris_sensitivity, sobol_sensitivity
 
 morris = morris_sensitivity(basin, "GR4J", config, trajectories=20, seed=42)
 sobol = sobol_sensitivity(basin, "GR4J", config, samples=256, seed=42)
@@ -71,7 +71,7 @@ config = CalibrationConfig(
 ## Multi-start fitting
 
 ```python
-from basinforge import calibrate_multistart
+from hydrostudio import calibrate_multistart
 
 search = calibrate_multistart(basin, "GR4J", config, seeds=(42, 43, 44))
 best = search["best"]
@@ -82,7 +82,7 @@ The minimum **training objective loss** selects the best fit. Validation is not 
 For fitting, sensitivity analysis and reports in one call, use `run_experiment`:
 
 ```python
-from basinforge import run_experiment
+from hydrostudio import run_experiment
 
 study = run_experiment(
     basin, "GR4J", config,
@@ -96,12 +96,12 @@ print(study["sensitivity"]["parameters"][:3])
 
 `output` refuses existing paths and publishes fit parameters/simulation, a hydrograph report and `sensitivity.json` together.
 
-The equivalent single-basin CLI is `basinforge experiment basin.csv --area 1200 --q-unit m3/s --model GR4J --warmup 365 --calibration-fraction 0.7 --sensitivity morris --trajectories 20 --output results/A-study`. Choose `--sensitivity sobol --samples 256` for variance-based analysis (`--samples` must be a power of two), or `--sensitivity none` to export only the fit and diagnostics.
+The equivalent single-basin CLI is `hydrostudio experiment basin.csv --area 1200 --q-unit m3/s --model GR4J --warmup 365 --calibration-fraction 0.7 --sensitivity morris --trajectories 20 --output results/A-study`. Choose `--sensitivity sobol --samples 256` for variance-based analysis (`--samples` must be a power of two), or `--sensitivity none` to export only the fit and diagnostics.
 
 ## Command line
 
 ```bash
-basinforge calibrate basin.csv --area 1200 --q-unit m3/s \
+hydrostudio calibrate basin.csv --area 1200 --q-unit m3/s \
   --model GR4J --warmup 365 --calibration-fraction 0.7 \
   --starts 3 --report --output results/A
 ```

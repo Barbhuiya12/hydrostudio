@@ -1,6 +1,6 @@
 # Case study: LuMod example catchments
 
-This case study fits GR4J to the three example datasets supplied with LuMod 0.1.3.0. It compares every calibration search supported by BasinForge: differential evolution, Latin-hypercube search, and multi-start differential evolution. All fits use the same forcings, parameter bounds, initial stores and NSE objective. Morris and Sobol sensitivity analyses are illustrated on example 2.
+This case study fits GR4J to the three example datasets supplied with LuMod 0.1.3.0. It compares every calibration search supported by HydroStudio: differential evolution, Latin-hypercube search, and multi-start differential evolution. All fits use the same forcings, parameter bounds, initial stores and NSE objective. Morris and Sobol sensitivity analyses are illustrated on example 2.
 
 ## Data and experiment
 

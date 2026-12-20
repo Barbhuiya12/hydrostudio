@@ -7,7 +7,7 @@ from importlib.metadata import version
 
 import numpy as np
 
-from basinforge import Basin, get_model
+from hydrostudio import Basin, get_model
 
 
 def main():
@@ -34,14 +34,14 @@ def main():
     baseline = upstream.run(frame).qt.to_numpy() * 86.4 / basin.area_km2
     np.testing.assert_allclose(adapter, baseline, rtol=2e-6, atol=2e-6)
     timings = {}
-    for label, run in [("lumod_public_api", lambda: upstream.run(frame)), ("basinforge_array_adapter", lambda: model.simulate(basin))]:
+    for label, run in [("lumod_public_api", lambda: upstream.run(frame)), ("hydrostudio_array_adapter", lambda: model.simulate(basin))]:
         samples = []
         for _ in range(args.repeats):
             start = time.perf_counter()
             run()
             samples.append(time.perf_counter() - start)
         timings[label] = float(np.median(samples))
-    print(json.dumps({"platform": platform.platform(), "python": platform.python_version(), "lumod": version("lumod"), "model": args.model, "time_steps": len(frame), "repeats": args.repeats, "numba_warm": True, "dataset": "LuMod bundled example 2; observations/forcing not generated", "median_seconds": timings, "public_api_over_adapter_ratio": timings["lumod_public_api"] / timings["basinforge_array_adapter"], "scope": "Simulation wrapper overhead only; same hydrological kernels; no calibration or universal speedup claim."}, indent=2))
+    print(json.dumps({"platform": platform.platform(), "python": platform.python_version(), "lumod": version("lumod"), "model": args.model, "time_steps": len(frame), "repeats": args.repeats, "numba_warm": True, "dataset": "LuMod bundled example 2; observations/forcing not generated", "median_seconds": timings, "public_api_over_adapter_ratio": timings["lumod_public_api"] / timings["hydrostudio_array_adapter"], "scope": "Simulation wrapper overhead only; same hydrological kernels; no calibration or universal speedup claim."}, indent=2))
 
 
 if __name__ == "__main__":

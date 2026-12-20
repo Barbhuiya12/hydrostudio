@@ -3,8 +3,8 @@ import argparse
 import json
 from pathlib import Path
 
-from basinforge import Basin, CalibrationConfig, calibrate_many
-from basinforge.io import summary_frame
+from hydrostudio import Basin, CalibrationConfig, calibrate_many
+from hydrostudio.io import summary_frame
 
 
 def main():

@@ -20,7 +20,7 @@ def main():
         page.goto(base, wait_until="networkidle")
         assert page.locator(".wy-nav-side").is_visible()
         assert page.locator(".wy-breadcrumbs").is_visible()
-        assert "Welcome to BasinForge" in page.locator(".rst-content h1").inner_text()
+        assert "Welcome to HydroStudio" in page.locator(".rst-content h1").inner_text()
         search = page.locator('.wy-side-nav-search input[name="q"]')
         search.fill("ABCD")
         search.press("Enter")

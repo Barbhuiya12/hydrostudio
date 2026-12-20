@@ -2,7 +2,7 @@
 
 This guide takes you from installation to your first calibrated model. Python 3.11 or later is required. The 14 Python models run without Octave; the 47 optional MARRMoT structures require it.
 
-1. Follow [Installation](installation.md) and run `basinforge doctor`.
+1. Follow [Installation](installation.md) and run `hydrostudio doctor`.
 2. Prepare your rainfall, potential evaporation and observed discharge using the [data requirements](data.md).
 3. Follow the [single-basin calibration guide](calibration.md). Choose the warmup and chronological training/validation split explicitly.
 4. Inspect the validation metrics and simulated hydrograph before interpreting a fitted parameter set.
@@ -10,7 +10,7 @@ This guide takes you from installation to your first calibrated model. Python 3.
 ## One Python call for calibration
 
 ```python
-from basinforge import Basin, CalibrationConfig, calibrate
+from hydrostudio import Basin, CalibrationConfig, calibrate
 
 basin = Basin.from_csv(
     "basin.csv", basin_id="A", area_km2=1200,

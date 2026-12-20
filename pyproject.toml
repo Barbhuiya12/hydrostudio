@@ -3,33 +3,52 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "basinforge-hydro"
-version = "0.2.0"
-description = "Reproducible single- and multi-basin lumped hydrological calibration"
+name = "hydrostudio"
+version = "1.0.0"
+description = "Interactive and reproducible hydrological modeling, calibration, sensitivity analysis, and water-use allocation"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-3.0-only"
 license-files = ["LICENSE", "THIRD_PARTY.md"]
-dependencies = ["numba>=0.61", "pyyaml>=6", "numpy>=1.26", "pandas>=2.2", "scipy>=1.15", "matplotlib>=3.8"]
+dependencies = [
+  "numba>=0.61",
+  "pyyaml>=6",
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "scipy>=1.15",
+  "matplotlib>=3.8",
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "python-multipart>=0.0.12",
+]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "build>=1"]
+dev = ["pytest>=8", "build>=1", "httpx>=0.27"]
 reference = ["lumod==0.1.3.0", "smartpy==0.2.2"]
 docs = ["sphinx>=8,<9", "sphinx-rtd-theme>=3,<4", "myst-parser>=4,<5"]
 
 [project.urls]
-Homepage = "https://barbhuiya12.github.io/basinforge-hydro/"
-Repository = "https://github.com/Barbhuiya12/basinforge-hydro"
-Issues = "https://github.com/Barbhuiya12/basinforge-hydro/issues"
+Homepage = "https://github.com/Barbhuiya12/hydrostudio"
+Repository = "https://github.com/Barbhuiya12/hydrostudio"
+Issues = "https://github.com/Barbhuiya12/hydrostudio/issues"
 
 [project.scripts]
-basinforge = "basinforge.cli:main"
+hydrostudio = "hydrostudio.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-basinforge = ["*.m", "*.json", "_vendor/marrmot/*.m", "_vendor/*/LICENSE", "_vendor/lumod/*.json", "_vendor/lumod/*.txt"]
+hydrostudio = [
+  "*.m",
+  "*.json",
+  "_vendor/marrmot/*.m",
+  "_vendor/*/LICENSE",
+  "_vendor/lumod/*.json",
+  "_vendor/lumod/*.txt",
+  "app/static/*",
+  "app/static/assets/*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
