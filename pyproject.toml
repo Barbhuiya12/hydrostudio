@@ -4,12 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hydrostudio"
-version = "1.0.0"
+version = "1.0.1"
 description = "Interactive and reproducible hydrological modeling, calibration, sensitivity analysis, and water-use allocation"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-3.0-only"
 license-files = ["LICENSE", "THIRD_PARTY.md"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Hydrology",
+]
 dependencies = [
   "numba>=0.61",
   "pyyaml>=6",

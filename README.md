@@ -4,7 +4,7 @@ Interactive and reproducible lumped hydrological modeling, calibration, sensitiv
 
 [![PyPI](https://img.shields.io/pypi/v/hydrostudio)](https://pypi.org/project/hydrostudio/)
 [![Python](https://img.shields.io/pypi/pyversions/hydrostudio)](https://pypi.org/project/hydrostudio/)
-[![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
+[![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](https://github.com/Barbhuiya12/hydrostudio/blob/main/LICENSE)
 
 ## Install and launch the web app
 
@@ -15,7 +15,7 @@ python -m pip install hydrostudio
 hydrostudio app
 ```
 
-`hydrostudio app` (or `hydrostudio ui`) starts the local FastAPI workbench and opens it in your browser. Use built-in sample catchments to explore all 14 Python hydrological models in one click, or upload your own CSV forcing data.
+`hydrostudio app` (or `hydrostudio ui`) starts the local FastAPI workbench and opens it in your browser. Use built-in sample catchments to explore all 61 native Python hydrological models in one click, or upload your own CSV forcing data.
 
 ```bash
 hydrostudio app --host 127.0.0.1 --port 8000 --no-browser
