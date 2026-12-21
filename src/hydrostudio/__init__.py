@@ -14,7 +14,7 @@ from .water_use import (WaterDemand, WaterUseConfig, WaterUseResult, WaterUseSce
                         simulate_water_use, irrigation_demand, domestic_demand,
                         managed_model, managed_accounting, run_water_network)
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 __all__ = ["Basin", "Model", "get_model", "list_models", "list_samples", "load_sample", "CalibrationConfig", "CalibrationResult", "calibrate", "calibrate_shared", "calibrate_many", "compare_models", "evaluate", "nse", "kge", "rmse", "log_nse"]
 __all__ += ["configure_marrmot", "check_marrmot", "close_marrmot", "marrmot_details", "calibrate_multistart", "simulate_ensemble", "export_report", "morris_sensitivity", "sobol_sensitivity", "run_experiment"]
 __all__ += ["WaterDemand", "WaterUseConfig", "WaterUseResult", "WaterUseScenario", "simulate_water_use", "irrigation_demand", "domestic_demand", "managed_model", "managed_accounting", "run_water_network"]

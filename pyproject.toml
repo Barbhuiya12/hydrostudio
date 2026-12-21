@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hydrostudio"
-version = "1.0.1"
+version = "1.0.2"
 description = "Interactive and reproducible hydrological modeling, calibration, sensitivity analysis, and water-use allocation"
 readme = "README.md"
 requires-python = ">=3.11"

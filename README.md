@@ -2,8 +2,9 @@
 
 Interactive and reproducible lumped hydrological modeling, calibration, sensitivity analysis, and water-use allocation — packaged with a built-in web app so anyone can run it locally with zero setup.
 
-[![PyPI](https://img.shields.io/pypi/v/hydrostudio)](https://pypi.org/project/hydrostudio/)
-[![Python](https://img.shields.io/pypi/pyversions/hydrostudio)](https://pypi.org/project/hydrostudio/)
+[![PyPI](https://img.shields.io/pypi/v/hydrostudio.svg)](https://pypi.org/project/hydrostudio/)
+[![Python](https://img.shields.io/pypi/pyversions/hydrostudio.svg)](https://pypi.org/project/hydrostudio/)
+[![Tests](https://github.com/Barbhuiya12/hydrostudio/actions/workflows/tests.yml/badge.svg)](https://github.com/Barbhuiya12/hydrostudio/actions/workflows/tests.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](https://github.com/Barbhuiya12/hydrostudio/blob/main/LICENSE)
 
 ## Install and launch the web app
@@ -41,11 +42,11 @@ hydrostudio doctor
 - Morris and Sobol global sensitivity analysis.
 - Daily surface/groundwater withdrawals, delayed returns, reservoir regulation, and priority/LP allocation.
 
-| Time step | Python models |
+| Time step | Native Python models (61 total) |
 | --- | --- |
-| Daily | GR3J, GR4J, GR5J, GR6J, HYMOD, HYMOD_CLASSIC, HBV, MILC, XAJ, XAJ_MZ, SMART |
-| Monthly | GR2M, ABCD |
-| Annual | GR1A |
+| Daily | 11 core (`GR3J`, `GR4J`, `GR5J`, `GR6J`, `HYMOD`, `HYMOD_CLASSIC`, `HBV`, `MILC`, `XAJ`, `XAJ_MZ`, `SMART`) + 47 MARRMoT v2.1.1 structures (`MARRMOT_01`–`MARRMOT_47`) |
+| Monthly | `GR2M`, `ABCD` |
+| Annual | `GR1A` |
 
 ## Python quick start
 
@@ -96,8 +97,8 @@ All scientific CLI commands are preserved alongside the new web app commands:
 
 ```bash
 hydrostudio app                          # Launch interactive web app (alias: ui)
-hydrostudio doctor                       # Check Python dependencies and optional MARRMoT runtime
-hydrostudio models [--all]               # List Python models (or all 61 including MARRMoT)
+hydrostudio doctor                       # Check Python dependencies and all 61 native Python models
+hydrostudio models                       # List all 61 native Python models (14 core + 47 MARRMoT)
 hydrostudio run <csv> --area 1200 ...    # Forward simulation
 hydrostudio calibrate <csv> ...          # Single- or multi-start calibration
 hydrostudio experiment <csv> ...         # Calibrate + sensitivity + HTML report
@@ -122,4 +123,4 @@ cd frontend && npm install && npm run build
 
 ## License and credits
 
-HydroStudio is distributed under [GPL-3.0-only](LICENSE). It incorporates scientific implementations from LuMod, hydromodel, SMARTpy, and MARRMoT with retained licenses and attribution. See [third-party credits](THIRD_PARTY.md) for sources and model citations.
+HydroStudio is distributed under [GPL-3.0-only](https://github.com/Barbhuiya12/hydrostudio/blob/main/LICENSE). It incorporates scientific implementations from LuMod, hydromodel, SMARTpy, and MARRMoT with retained licenses and attribution. See [third-party credits](https://github.com/Barbhuiya12/hydrostudio/blob/main/THIRD_PARTY.md) for sources and model citations.
