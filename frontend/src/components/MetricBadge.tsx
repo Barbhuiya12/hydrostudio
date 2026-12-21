@@ -7,17 +7,12 @@ interface MetricBadgeProps {
   unit?: string;
 }
 
-function getTone(value: number | null | undefined, type: string) {
-  if (value === null || value === undefined || !Number.isFinite(value)) {
-    return "bg-slate-50 border-slate-200 text-slate-500";
-  }
-  if (type === "efficiency") {
-    if (value >= 0.75) return "bg-emerald-50/70 border-emerald-200 text-emerald-800";
-    if (value >= 0.5) return "bg-cyan-50/70 border-cyan-200 text-cyan-800";
-    if (value >= 0.0) return "bg-amber-50/70 border-amber-200 text-amber-800";
-    return "bg-rose-50/70 border-rose-200 text-rose-800";
-  }
-  return "bg-white border-slate-200 text-slate-900";
+function getStatusDot(value: number | null | undefined): string | null {
+  if (value === null || value === undefined || !Number.isFinite(value)) return null;
+  if (value >= 0.75) return "bg-[#2f5d46]";
+  if (value >= 0.5) return "bg-[#1f4e79]";
+  if (value >= 0.0) return "bg-[#9a6b2f]";
+  return "bg-[#8b2e2e]";
 }
 
 export function MetricBadge({
@@ -32,18 +27,23 @@ export function MetricBadge({
     value === null || value === undefined || !Number.isFinite(value)
       ? "—"
       : value.toFixed(digits);
+  const dotColor = type === "efficiency" ? getStatusDot(value) : null;
+
   return (
-    <div className={`rounded-xl border px-4 py-3 shadow-sm transition-colors ${getTone(value, type)}`}>
-      <div className="text-[11px] font-semibold uppercase tracking-wider opacity-70">
-        {label}
+    <div className="rounded border border-stone-200 bg-white px-3.5 py-2.5">
+      <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-stone-500">
+        {dotColor && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`} />}
+        <span>{label}</span>
       </div>
       <div className="mt-1 flex items-baseline gap-1">
-        <span className="text-2xl font-bold tabular-nums tracking-tight">{formatted}</span>
+        <span className="font-mono text-xl font-semibold tabular-nums tracking-tight text-stone-900">
+          {formatted}
+        </span>
         {unit && formatted !== "—" && (
-          <span className="text-xs font-medium opacity-70">{unit}</span>
+          <span className="text-[11px] font-normal text-stone-500">{unit}</span>
         )}
       </div>
-      {subtitle && <div className="mt-0.5 text-[11px] opacity-65">{subtitle}</div>}
+      {subtitle && <div className="mt-0.5 text-[11px] text-stone-500">{subtitle}</div>}
     </div>
   );
 }

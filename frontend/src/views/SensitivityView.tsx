@@ -3,6 +3,7 @@ import { Loader2, Play } from "lucide-react";
 import { api } from "../api/client";
 import { EChart } from "../components/EChart";
 import { useWorkspace } from "../context/WorkspaceContext";
+import { CHART_COLORS } from "../utils/chartTheme";
 import type {
   JobResponse,
   MorrisParameter,
@@ -31,7 +32,7 @@ export function SensitivityView() {
   const [levels, setLevels] = useState(4);
   const [samples, setSamples] = useState(128);
   const [bootstrap, setBootstrap] = useState(100);
-  const [seed, setSeed] = useState(42);
+  const [seed] = useState(42);
   const [job, setJob] = useState<JobResponse<SensitivityResultPayload> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -84,7 +85,7 @@ export function SensitivityView() {
         meta: {},
         progress: [],
         progress_pct: 10,
-        message: "Queued sensitivity analysis...",
+        message: "Queued sensitivity analysis…",
         result: null,
         error: null,
       });
@@ -110,9 +111,16 @@ export function SensitivityView() {
       series: [
         {
           type: "scatter",
-          symbolSize: 18,
-          itemStyle: { color: "#0e7490", opacity: 0.85 },
-          label: { show: true, position: "top", formatter: (p: { data: [number, number, string] }) => p.data[2], fontWeight: "bold", color: "#0f172a" },
+          symbolSize: 13,
+          itemStyle: { color: CHART_COLORS.simulated, opacity: 0.9 },
+          label: {
+            show: true,
+            position: "top",
+            formatter: (p: { data: [number, number, string] }) => p.data[2],
+            fontWeight: 500,
+            fontSize: 11,
+            color: CHART_COLORS.ink,
+          },
           data: rows.map((r) => [r.mu_star, r.sigma, r.parameter]),
         },
       ],
@@ -131,8 +139,8 @@ export function SensitivityView() {
       xAxis: { type: "value" },
       yAxis: { type: "category", data: rows.map((r) => r.parameter) },
       series: [
-        { name: "μ*", type: "bar", data: rows.map((r) => r.mu_star), itemStyle: { color: "#0e7490" } },
-        { name: "σ", type: "bar", data: rows.map((r) => r.sigma), itemStyle: { color: "#f59e0b" } },
+        { name: "μ*", type: "bar", data: rows.map((r) => r.mu_star), itemStyle: { color: CHART_COLORS.simulated } },
+        { name: "σ", type: "bar", data: rows.map((r) => r.sigma), itemStyle: { color: CHART_COLORS.pet } },
       ],
     };
   }, [job?.result]);
@@ -144,22 +152,21 @@ export function SensitivityView() {
     const names = rows.map((r) => r.parameter);
     const s1 = rows.map((r) => r.first_order);
     const st = rows.map((r) => r.total_order);
-    // Custom whiskers for 95% CIs
     const s1Err = rows.map((r, i) => [i, r.first_order_ci95[0] ?? r.first_order, r.first_order_ci95[1] ?? r.first_order]);
     const stErr = rows.map((r, i) => [i, r.total_order_ci95[0] ?? r.total_order, r.total_order_ci95[1] ?? r.total_order]);
 
     const renderWhisker = (offset: number, color: string) =>
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (params: any, apiChart: any) => {
+      (_params: any, apiChart: any) => {
         const x = apiChart.coord([apiChart.value(0), 0])[0] + offset;
         const low = apiChart.coord([0, apiChart.value(1)])[1];
         const high = apiChart.coord([0, apiChart.value(2)])[1];
         return {
           type: "group",
           children: [
-            { type: "line", shape: { x1: x, y1: low, x2: x, y2: high }, style: { stroke: color, lineWidth: 1.8 } },
-            { type: "line", shape: { x1: x - 5, y1: low, x2: x + 5, y2: low }, style: { stroke: color, lineWidth: 1.8 } },
-            { type: "line", shape: { x1: x - 5, y1: high, x2: x + 5, y2: high }, style: { stroke: color, lineWidth: 1.8 } },
+            { type: "line", shape: { x1: x, y1: low, x2: x, y2: high }, style: { stroke: color, lineWidth: 1.4 } },
+            { type: "line", shape: { x1: x - 4, y1: low, x2: x + 4, y2: low }, style: { stroke: color, lineWidth: 1.4 } },
+            { type: "line", shape: { x1: x - 4, y1: high, x2: x + 4, y2: high }, style: { stroke: color, lineWidth: 1.4 } },
           ],
         };
       };
@@ -172,12 +179,12 @@ export function SensitivityView() {
       xAxis: { type: "category", data: names },
       yAxis: { type: "value", name: "Sensitivity Index" },
       series: [
-        { name: "S1 (First-order)", type: "bar", barMaxWidth: 28, data: s1, itemStyle: { color: "#06b6d4" } },
-        { name: "ST (Total-order)", type: "bar", barMaxWidth: 28, data: st, itemStyle: { color: "#0e7490" } },
+        { name: "S1 (First-order)", type: "bar", barMaxWidth: 26, data: s1, itemStyle: { color: CHART_COLORS.simulatedLight } },
+        { name: "ST (Total-order)", type: "bar", barMaxWidth: 26, data: st, itemStyle: { color: CHART_COLORS.simulated } },
         {
           name: "S1 CI95",
           type: "custom",
-          renderItem: renderWhisker(-14, "#164e63"),
+          renderItem: renderWhisker(-13, CHART_COLORS.ink),
           data: s1Err,
           z: 5,
           tooltip: { show: false },
@@ -185,7 +192,7 @@ export function SensitivityView() {
         {
           name: "ST CI95",
           type: "custom",
-          renderItem: renderWhisker(14, "#0f172a"),
+          renderItem: renderWhisker(13, CHART_COLORS.ink),
           data: stErr,
           z: 5,
           tooltip: { show: false },
@@ -196,12 +203,14 @@ export function SensitivityView() {
 
   if (!activeBasin) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-        <p className="text-sm font-medium text-slate-700">Load a catchment to run sensitivity analysis.</p>
+      <div className="academic-card p-10 text-center">
+        <p className="font-serif text-sm text-stone-700">
+          Load a catchment to run global sensitivity analysis.
+        </p>
         <button
           type="button"
           onClick={() => setActiveTab("data")}
-          className="mt-3 rounded-xl bg-hydro-700 px-4 py-2 text-xs font-semibold text-white hover:bg-hydro-800"
+          className="academic-btn-primary mt-4"
         >
           Go to Data & Catchments
         </button>
@@ -215,27 +224,29 @@ export function SensitivityView() {
   return (
     <div className="space-y-5">
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded border border-stone-300 border-l-2 border-l-[#8b2e2e] bg-white px-4 py-3 text-xs text-stone-800">
           {error}
         </div>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="academic-card space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Global Sensitivity Lab</h2>
-            <p className="text-xs text-slate-500">
-              Scores only the chronological training segment after warmup; validation observations never enter the indices.
+            <h2 className="font-serif text-base font-semibold text-stone-900">
+              Global Sensitivity Analysis
+            </h2>
+            <p className="mt-0.5 text-xs text-stone-500">
+              Evaluated solely on the post-warmup chronological training window; validation data are excluded.
             </p>
           </div>
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+          <div className="inline-flex rounded border border-stone-300 bg-white p-0.5">
             {(["morris", "sobol"] as const).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setMethod(m)}
-                className={`rounded-lg px-4 py-1.5 text-xs font-semibold capitalize transition ${
-                  method === m ? "bg-white text-hydro-800 shadow-sm" : "text-slate-500 hover:text-slate-800"
+                className={`rounded-sm px-3.5 py-1 text-xs font-medium transition ${
+                  method === m ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"
                 }`}
               >
                 {m === "morris" ? "Morris Screening" : "Sobol Variance"}
@@ -245,12 +256,12 @@ export function SensitivityView() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Model
             <select
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs"
             >
               {compatibleModels.map((m) => (
                 <option key={m.name} value={m.name}>
@@ -259,12 +270,12 @@ export function SensitivityView() {
               ))}
             </select>
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Objective
             <select
               value={objective}
               onChange={(e) => setObjective(e.target.value as "nse" | "kge" | "rmse" | "log_nse")}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 text-xs"
             >
               <option value="nse">NSE</option>
               <option value="kge">KGE</option>
@@ -272,17 +283,17 @@ export function SensitivityView() {
               <option value="log_nse">log-NSE</option>
             </select>
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Warmup
             <input
               type="number"
               min={0}
               value={warmup}
               onChange={(e) => setWarmup(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Cal Fraction
             <input
               type="number"
@@ -291,13 +302,13 @@ export function SensitivityView() {
               step={0.05}
               value={calFraction}
               onChange={(e) => setCalFraction(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
 
           {method === "morris" ? (
             <>
-              <label className="text-xs font-medium text-slate-600">
+              <label className="text-xs text-stone-600">
                 Trajectories
                 <input
                   type="number"
@@ -305,15 +316,15 @@ export function SensitivityView() {
                   max={100}
                   value={trajectories}
                   onChange={(e) => setTrajectories(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                  className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
                 />
               </label>
-              <label className="text-xs font-medium text-slate-600">
+              <label className="text-xs text-stone-600">
                 Levels (even)
                 <select
                   value={levels}
                   onChange={(e) => setLevels(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                  className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs"
                 >
                   {[4, 6, 8, 10, 12].map((l) => (
                     <option key={l} value={l}>
@@ -325,12 +336,12 @@ export function SensitivityView() {
             </>
           ) : (
             <>
-              <label className="text-xs font-medium text-slate-600">
+              <label className="text-xs text-stone-600">
                 Base Samples (2ⁿ)
                 <select
                   value={samples}
                   onChange={(e) => setSamples(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                  className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs"
                 >
                   {[32, 64, 128, 256, 512, 1024].map((s) => (
                     <option key={s} value={s}>
@@ -339,7 +350,7 @@ export function SensitivityView() {
                   ))}
                 </select>
               </label>
-              <label className="text-xs font-medium text-slate-600">
+              <label className="text-xs text-stone-600">
                 Bootstrap CIs
                 <input
                   type="number"
@@ -347,7 +358,7 @@ export function SensitivityView() {
                   max={1000}
                   value={bootstrap}
                   onChange={(e) => setBootstrap(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                  className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
                 />
               </label>
             </>
@@ -358,42 +369,50 @@ export function SensitivityView() {
               type="button"
               onClick={handleRun}
               disabled={isRunning || !activeBasin.has_qobs}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-hydro-700 px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-hydro-800 disabled:opacity-60"
+              className="academic-btn-primary w-full"
             >
-              {isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+              {isRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
               Run {method === "morris" ? "Morris" : "Sobol"}
             </button>
           </div>
         </div>
 
         {job?.error && (
-          <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{job.error}</div>
+          <div className="rounded border-l-2 border-[#8b2e2e] bg-stone-50 px-3 py-2 text-xs text-stone-800">
+            {job.error}
+          </div>
         )}
       </section>
 
       {res && res.method === "morris" && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-900">
-                Morris Elementary Effects (μ* vs σ)
-              </h3>
+            <figure className="academic-card p-4">
+              <figcaption className="mb-2 text-xs text-stone-700">
+                <span className="font-serif text-sm font-semibold text-stone-900">Figure 1.</span>{" "}
+                Morris elementary effects (μ* vs σ)
+              </figcaption>
               {morrisScatterOption && <EChart option={morrisScatterOption} height={320} />}
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-900">Parameter Ranking</h3>
+            </figure>
+            <figure className="academic-card p-4">
+              <figcaption className="mb-2 text-xs text-stone-700">
+                <span className="font-serif text-sm font-semibold text-stone-900">Figure 2.</span>{" "}
+                Parameter influence ranking
+              </figcaption>
               {morrisBarOption && <EChart option={morrisBarOption} height={320} />}
-            </div>
+            </figure>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="mb-2 flex justify-between text-xs text-slate-500">
-              <span className="font-semibold text-slate-800">Morris Summary ({res.evaluations} evaluations)</span>
-              <span>{res.score_period}</span>
+          <div className="academic-card overflow-x-auto p-4">
+            <div className="mb-3 flex flex-wrap justify-between gap-2 text-xs text-stone-500">
+              <span className="font-serif text-sm font-semibold text-stone-900">
+                Table 1. Morris Screening Summary ({res.evaluations} evaluations)
+              </span>
+              <span className="font-mono text-[11px]">{res.score_period}</span>
             </div>
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
+            <table className="academic-table">
               <thead>
-                <tr className="text-left text-slate-500">
+                <tr>
                   <th className="py-2 pr-3">Parameter</th>
                   <th className="py-2 pr-3">Bounds</th>
                   <th className="py-2 pr-3">μ*</th>
@@ -401,11 +420,11 @@ export function SensitivityView() {
                   <th className="py-2">μ (signed)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 tabular-nums">
+              <tbody className="font-mono tabular-nums">
                 {(res.parameters as MorrisParameter[]).map((p) => (
                   <tr key={p.parameter}>
-                    <td className="py-2 pr-3 font-mono font-semibold text-hydro-800">{p.parameter}</td>
-                    <td className="py-2 pr-3 text-slate-500">[{p.bounds[0]}, {p.bounds[1]}]</td>
+                    <td className="py-2 pr-3 font-semibold text-stone-900">{p.parameter}</td>
+                    <td className="py-2 pr-3 text-stone-500">[{p.bounds[0]}, {p.bounds[1]}]</td>
                     <td className="py-2 pr-3 font-semibold">{p.mu_star.toFixed(4)}</td>
                     <td className="py-2 pr-3">{p.sigma.toFixed(4)}</td>
                     <td className="py-2">{p.mu.toFixed(4)}</td>
@@ -419,48 +438,52 @@ export function SensitivityView() {
 
       {res && res.method === "sobol_jansen" && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="mb-2 flex flex-wrap justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Sobol Indices (S1 & ST with 95% Bootstrap CIs)
-              </h3>
-              <span className="text-xs text-slate-500 tabular-nums">
+          <figure className="academic-card p-4">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+              <figcaption className="text-xs text-stone-700">
+                <span className="font-serif text-sm font-semibold text-stone-900">Figure 1.</span>{" "}
+                Sobol sensitivity indices (S₁ and Sₜ with 95% bootstrap confidence intervals)
+              </figcaption>
+              <span className="font-mono text-[11px] text-stone-500 tabular-nums">
                 {res.evaluations} evaluations · {res.bootstrap_replicates} bootstrap replicates
               </span>
             </div>
             {sobolOption && <EChart option={sobolOption} height={340} />}
-          </div>
+          </figure>
 
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
+          <div className="academic-card overflow-x-auto p-4">
+            <h3 className="mb-3 font-serif text-sm font-semibold text-stone-900">
+              Table 1. Sobol–Jansen Sensitivity Estimates
+            </h3>
+            <table className="academic-table">
               <thead>
-                <tr className="text-left text-slate-500">
+                <tr>
                   <th className="py-2 pr-3">Parameter</th>
                   <th className="py-2 pr-3">Bounds</th>
-                  <th className="py-2 pr-3">S1</th>
-                  <th className="py-2 pr-3">S1 95% CI</th>
-                  <th className="py-2 pr-3">ST</th>
-                  <th className="py-2">ST 95% CI</th>
+                  <th className="py-2 pr-3">S₁</th>
+                  <th className="py-2 pr-3">S₁ 95% CI</th>
+                  <th className="py-2 pr-3">Sₜ</th>
+                  <th className="py-2">Sₜ 95% CI</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 tabular-nums">
+              <tbody className="font-mono tabular-nums">
                 {(res.parameters as SobolParameter[]).map((p) => (
                   <tr key={p.parameter}>
-                    <td className="py-2 pr-3 font-mono font-semibold text-hydro-800">{p.parameter}</td>
-                    <td className="py-2 pr-3 text-slate-500">[{p.bounds[0]}, {p.bounds[1]}]</td>
+                    <td className="py-2 pr-3 font-semibold text-stone-900">{p.parameter}</td>
+                    <td className="py-2 pr-3 text-stone-500">[{p.bounds[0]}, {p.bounds[1]}]</td>
                     <td className="py-2 pr-3 font-semibold">{p.first_order.toFixed(4)}</td>
-                    <td className="py-2 pr-3 text-slate-500">
+                    <td className="py-2 pr-3 text-stone-500">
                       [{p.first_order_ci95[0]?.toFixed(3) ?? "—"}, {p.first_order_ci95[1]?.toFixed(3) ?? "—"}]
                     </td>
                     <td className="py-2 pr-3 font-semibold">{p.total_order.toFixed(4)}</td>
-                    <td className="py-2 text-slate-500">
+                    <td className="py-2 text-stone-500">
                       [{p.total_order_ci95[0]?.toFixed(3) ?? "—"}, {p.total_order_ci95[1]?.toFixed(3) ?? "—"}]
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-3 text-[11px] text-slate-500">{res.interpretation}</p>
+            <p className="mt-3 text-[11px] italic text-stone-500">{res.interpretation}</p>
           </div>
         </div>
       )}

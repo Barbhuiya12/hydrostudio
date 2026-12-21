@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as echarts from "echarts";
+import { applyAcademicTheme } from "../utils/chartTheme";
 
 interface EChartProps {
   option: echarts.EChartsCoreOption;
@@ -10,6 +11,8 @@ interface EChartProps {
 export function EChart({ option, height = 340, className = "" }: EChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
+
+  const themedOption = useMemo(() => applyAcademicTheme(option), [option]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -32,8 +35,8 @@ export function EChart({ option, height = 340, className = "" }: EChartProps) {
 
   useEffect(() => {
     if (!chartRef.current) return;
-    chartRef.current.setOption(option, { notMerge: true, lazyUpdate: false });
-  }, [option]);
+    chartRef.current.setOption(themedOption, { notMerge: true, lazyUpdate: false });
+  }, [themedOption]);
 
   return (
     <div

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download, Loader2, Play, Trophy } from "lucide-react";
+import { Download, Loader2, Play } from "lucide-react";
 import { api, downloadCsvText } from "../api/client";
 import { EChart } from "../components/EChart";
 import { formatScore } from "../components/MetricBadge";
 import { useWorkspace } from "../context/WorkspaceContext";
+import { CHART_COLORS } from "../utils/chartTheme";
 import type { CompareResultPayload, JobResponse } from "../types";
 
 export function ArenaView() {
@@ -11,12 +12,13 @@ export function ArenaView() {
 
   const [selectedBasins, setSelectedBasins] = useState<string[]>([]);
   const [selectedModels, setSelectedModels] = useState<string[]>(["GR4J", "HYMOD", "MILC"]);
+  const [modelFilter, setModelFilter] = useState("");
   const [method, setMethod] = useState<"de" | "lhs">("de");
   const [maxiter, setMaxiter] = useState(20);
   const [popsize, setPopsize] = useState(6);
   const [samples, setSamples] = useState(200);
   const [calFraction, setCalFraction] = useState(0.7);
-  const [seed, setSeed] = useState(42);
+  const [seed] = useState(42);
   const [plotBasinId, setPlotBasinId] = useState<string>("");
   const [job, setJob] = useState<JobResponse<CompareResultPayload> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +46,14 @@ export function ArenaView() {
     }, 450);
     return () => window.clearInterval(timer);
   }, [job]);
+
+  const filteredModels = useMemo(() => {
+    const q = modelFilter.trim().toLowerCase();
+    if (!q) return models;
+    return models.filter(
+      (m) => m.name.toLowerCase().includes(q) || m.variant.toLowerCase().includes(q)
+    );
+  }, [models, modelFilter]);
 
   const toggleBasin = (id: string) => {
     setSelectedBasins((prev) =>
@@ -85,7 +95,7 @@ export function ArenaView() {
         meta: {},
         progress: [],
         progress_pct: 2,
-        message: "Queued comparison...",
+        message: "Queued comparison…",
         result: null,
         error: null,
       });
@@ -147,7 +157,8 @@ export function ArenaView() {
                 type: "line",
                 data: group.qobs,
                 showSymbol: false,
-                lineStyle: { color: "#0f172a", width: 1.8, opacity: 0.7 },
+                lineStyle: { color: CHART_COLORS.ink, width: 1.6, opacity: 0.85 },
+                itemStyle: { color: CHART_COLORS.ink },
               },
             ]
           : []),
@@ -156,7 +167,7 @@ export function ArenaView() {
           type: "line",
           data: group.models[m],
           showSymbol: false,
-          lineStyle: { width: 1.6 },
+          lineStyle: { width: 1.4 },
         })),
       ],
     };
@@ -164,14 +175,14 @@ export function ArenaView() {
 
   if (!basins.length) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-        <p className="text-sm font-medium text-slate-700">
-          Load one or more catchments to compare models in the Arena.
+      <div className="academic-card p-10 text-center">
+        <p className="font-serif text-sm text-stone-700">
+          Load one or more catchments to run multi-model comparisons.
         </p>
         <button
           type="button"
           onClick={() => setActiveTab("data")}
-          className="mt-3 rounded-xl bg-hydro-700 px-4 py-2 text-xs font-semibold text-white hover:bg-hydro-800"
+          className="academic-btn-primary mt-4"
         >
           Go to Data & Catchments
         </button>
@@ -184,37 +195,39 @@ export function ArenaView() {
   return (
     <div className="space-y-5">
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded border border-stone-300 border-l-2 border-l-[#8b2e2e] bg-white px-4 py-3 text-xs text-stone-800">
           {error}
         </div>
       )}
 
       {/* Selection panel */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <section className="academic-card space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              Multi-Basin & Multi-Model Arena
+            <h2 className="font-serif text-base font-semibold text-stone-900">
+              Multi-Basin & Multi-Model Comparison
             </h2>
-            <p className="text-xs text-slate-500">
-              Incompatible basin/model pairs are safely isolated and reported without stopping the benchmark.
+            <p className="mt-0.5 text-xs text-stone-500">
+              Incompatible basin/model pairs are isolated and recorded without halting the benchmark.
             </p>
           </div>
           <button
             type="button"
             onClick={handleRun}
             disabled={isRunning}
-            className="inline-flex items-center gap-2 rounded-xl bg-hydro-700 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-hydro-800 disabled:opacity-60"
+            className="academic-btn-primary"
           >
-            {isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-            {isRunning ? "Running Arena..." : `Compare (${selectedBasins.length} × ${selectedModels.length})`}
+            {isRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+            {isRunning
+              ? "Running…"
+              : `Run Comparison (${selectedBasins.length} × ${selectedModels.length})`}
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div>
-            <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Catchments
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-3">
+            <div className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-stone-500">
+              Catchments ({selectedBasins.length})
             </div>
             <div className="flex flex-wrap gap-1.5">
               {basins.map((b) => {
@@ -224,58 +237,87 @@ export function ArenaView() {
                     key={b.basin_id}
                     type="button"
                     onClick={() => toggleBasin(b.basin_id)}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                    className={`rounded border px-2.5 py-1 text-xs transition ${
                       active
-                        ? "border-hydro-600 bg-hydro-50 text-hydro-800"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        ? "border-stone-900 bg-stone-900 text-white"
+                        : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
                     }`}
                   >
-                    {b.label} <span className="opacity-60">({b.timestep})</span>
+                    {b.label} <span className="font-mono text-[10px] opacity-70">({b.timestep})</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div>
-            <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Models
+          <div className="lg:col-span-6">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-500">
+                Models ({selectedModels.length} selected)
+              </span>
+              <div className="flex items-center gap-2 text-[11px]">
+                <input
+                  type="text"
+                  value={modelFilter}
+                  onChange={(e) => setModelFilter(e.target.value)}
+                  placeholder="Filter models…"
+                  className="academic-input w-36 px-2 py-0.5 text-[11px]"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedModels(
+                      models.filter((m) => !m.name.startsWith("MARRMOT_")).map((m) => m.name)
+                    )
+                  }
+                  className="text-stone-600 underline-offset-2 hover:text-stone-900 hover:underline"
+                >
+                  Core 14
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedModels([])}
+                  className="text-stone-500 underline-offset-2 hover:text-stone-900 hover:underline"
+                >
+                  Clear
+                </button>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {models.map((m) => {
+            <div className="flex max-h-40 flex-wrap gap-1 overflow-y-auto rounded border border-stone-200 bg-[#fafaf8] p-2">
+              {filteredModels.map((m) => {
                 const active = selectedModels.includes(m.name);
                 return (
                   <button
                     key={m.name}
                     type="button"
                     onClick={() => toggleModel(m.name)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                    className={`rounded-sm border px-2 py-1 font-mono text-[11px] transition ${
                       active
-                        ? "border-hydro-600 bg-hydro-700 text-white"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        ? "border-stone-900 bg-stone-900 text-white"
+                        : "border-stone-300 bg-white text-stone-700 hover:border-stone-500"
                     }`}
                   >
                     {m.name}
-                    <span className="ml-1 text-[10px] opacity-75">{m.timestep[0].toUpperCase()}</span>
+                    <span className="ml-1 text-[9px] opacity-65">{m.timestep[0].toUpperCase()}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="text-xs font-medium text-slate-600">
+          <div className="grid grid-cols-2 gap-2.5 lg:col-span-3">
+            <label className="text-xs text-stone-600">
               Method
               <select
                 value={method}
                 onChange={(e) => setMethod(e.target.value as "de" | "lhs")}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                className="academic-input mt-1 w-full px-2 py-1 text-xs"
               >
                 <option value="de">DE</option>
                 <option value="lhs">LHS</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs text-stone-600">
               Cal Fraction
               <input
                 type="number"
@@ -284,12 +326,12 @@ export function ArenaView() {
                 step={0.05}
                 value={calFraction}
                 onChange={(e) => setCalFraction(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                className="academic-input mt-1 w-full px-2 py-1 font-mono text-xs tabular-nums"
               />
             </label>
             {method === "de" ? (
               <>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs text-stone-600">
                   Max Iter
                   <input
                     type="number"
@@ -297,10 +339,10 @@ export function ArenaView() {
                     max={200}
                     value={maxiter}
                     onChange={(e) => setMaxiter(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                    className="academic-input mt-1 w-full px-2 py-1 font-mono text-xs tabular-nums"
                   />
                 </label>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs text-stone-600">
                   Pop Size
                   <input
                     type="number"
@@ -308,12 +350,12 @@ export function ArenaView() {
                     max={25}
                     value={popsize}
                     onChange={(e) => setPopsize(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                    className="academic-input mt-1 w-full px-2 py-1 font-mono text-xs tabular-nums"
                   />
                 </label>
               </>
             ) : (
-              <label className="text-xs font-medium text-slate-600">
+              <label className="col-span-2 text-xs text-stone-600">
                 LHS Samples
                 <input
                   type="number"
@@ -321,7 +363,7 @@ export function ArenaView() {
                   max={10000}
                   value={samples}
                   onChange={(e) => setSamples(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                  className="academic-input mt-1 w-full px-2 py-1 font-mono text-xs tabular-nums"
                 />
               </label>
             )}
@@ -329,14 +371,14 @@ export function ArenaView() {
         </div>
 
         {job && (
-          <div className="border-t border-slate-100 pt-3">
-            <div className="flex justify-between text-xs text-slate-600">
+          <div className="border-t border-stone-200 pt-3">
+            <div className="flex justify-between text-xs text-stone-600">
               <span>{job.message}</span>
-              <span className="font-semibold tabular-nums">{job.progress_pct.toFixed(0)}%</span>
+              <span className="font-mono tabular-nums">{job.progress_pct.toFixed(0)}%</span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-sm bg-stone-200">
               <div
-                className="h-full bg-hydro-600 transition-all duration-300"
+                className="h-full bg-hydro-700 transition-all duration-300"
                 style={{ width: `${job.progress_pct}%` }}
               />
             </div>
@@ -347,24 +389,23 @@ export function ArenaView() {
       {/* Leaderboard */}
       {job?.result && (
         <>
-          <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="academic-card overflow-x-auto p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <Trophy className="h-4 w-4 text-amber-500" />
-                Ranked Leaderboard (by Validation NSE)
+              <h3 className="font-serif text-sm font-semibold text-stone-900">
+                Table 1. Ranked Benchmark Results (sorted by validation NSE)
               </h3>
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="academic-btn-secondary"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3 w-3" />
                 Export CSV
               </button>
             </div>
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
+            <table className="academic-table">
               <thead>
-                <tr className="text-left text-slate-500">
+                <tr>
                   <th className="py-2 pr-3">Rank</th>
                   <th className="py-2 pr-3">Catchment</th>
                   <th className="py-2 pr-3">Model</th>
@@ -377,31 +418,29 @@ export function ArenaView() {
                   <th className="py-2">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 tabular-nums">
+              <tbody className="font-mono tabular-nums">
                 {job.result.leaderboard.map((row, idx) => (
                   <tr
                     key={`${row.basin_id}-${row.model}`}
-                    className={idx === 0 && row.status === "ok" ? "bg-emerald-50/60" : ""}
+                    className={idx === 0 && row.status === "ok" ? "bg-stone-100/80 font-semibold" : ""}
                   >
-                    <td className="py-2 pr-3 font-semibold text-slate-500">
-                      {row.status === "ok" ? `#${idx + 1}` : "—"}
+                    <td className="py-2 pr-3 text-stone-500">
+                      {row.status === "ok" ? idx + 1 : "—"}
                     </td>
-                    <td className="py-2 pr-3 font-medium text-slate-800">{row.basin_label}</td>
-                    <td className="py-2 pr-3 font-mono font-semibold text-hydro-800">{row.model}</td>
+                    <td className="py-2 pr-3 font-sans font-medium text-stone-800">{row.basin_label}</td>
+                    <td className="py-2 pr-3 text-stone-900">{row.model}</td>
                     <td className="py-2 pr-3 font-semibold">{formatScore(row.val_nse)}</td>
                     <td className="py-2 pr-3">{formatScore(row.val_kge)}</td>
                     <td className="py-2 pr-3">{formatScore(row.val_rmse)}</td>
                     <td className="py-2 pr-3">{formatScore(row.cal_nse)}</td>
                     <td className="py-2 pr-3">{row.evaluations}</td>
                     <td className="py-2 pr-3">{row.elapsed_seconds.toFixed(2)}s</td>
-                    <td className="py-2">
+                    <td className="py-2 font-sans text-[11px]">
                       {row.status === "ok" ? (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                          OK
-                        </span>
+                        <span className="font-medium text-[#2f5d46]">OK</span>
                       ) : (
                         <span
-                          className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700"
+                          className="font-medium text-[#8b2e2e]"
                           title={row.error ?? ""}
                         >
                           {row.error?.slice(0, 40) ?? "Error"}
@@ -415,13 +454,16 @@ export function ArenaView() {
           </section>
 
           {hydroOption && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <figure className="academic-card p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900">Overlaid Hydrographs</h3>
+                <figcaption className="text-xs text-stone-700">
+                  <span className="font-serif text-sm font-semibold text-stone-900">Figure 1.</span>{" "}
+                  Overlaid simulated hydrographs
+                </figcaption>
                 <select
                   value={plotBasinId}
                   onChange={(e) => setPlotBasinId(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium"
+                  className="academic-input px-2.5 py-1 text-xs"
                 >
                   {Object.values(job.result.hydrographs).map((g) => (
                     <option key={g.basin_id} value={g.basin_id}>
@@ -431,7 +473,7 @@ export function ArenaView() {
                 </select>
               </div>
               <EChart option={hydroOption} height={350} />
-            </section>
+            </figure>
           )}
         </>
       )}

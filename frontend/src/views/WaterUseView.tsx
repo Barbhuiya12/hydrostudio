@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Download, Loader2, Play, Plus, Trash2 } from "lucide-react";
+import { Download, Loader2, Play, Plus, Trash2 } from "lucide-react";
 import { api } from "../api/client";
 import { EChart } from "../components/EChart";
 import { formatVolume, MetricBadge } from "../components/MetricBadge";
 import { useWorkspace } from "../context/WorkspaceContext";
+import { CHART_COLORS } from "../utils/chartTheme";
 import type { WaterUsePreset, WaterUseResultPayload, WaterUseSectorSpec } from "../types";
 
 export function WaterUseView() {
@@ -148,22 +149,25 @@ export function WaterUseView() {
           type: "line",
           data: result.daily.natural_runoff_m3s,
           showSymbol: false,
-          lineStyle: { color: "#94a3b8", width: 1.5, type: "dashed" },
+          lineStyle: { color: CHART_COLORS.referenceLine, width: 1.4, type: "dashed" },
+          itemStyle: { color: CHART_COLORS.referenceLine },
         },
         {
           name: "Managed Outflow",
           type: "line",
           data: result.daily.river_outflow_m3s,
           showSymbol: false,
-          lineStyle: { color: "#0e7490", width: 1.9 },
-          areaStyle: { color: "rgba(14,116,144,0.08)" },
+          lineStyle: { color: CHART_COLORS.simulated, width: 1.7 },
+          areaStyle: { color: CHART_COLORS.simulatedArea },
+          itemStyle: { color: CHART_COLORS.simulated },
         },
         {
           name: "Env. Flow Target",
           type: "line",
           data: result.daily.environmental_flow_m3s,
           showSymbol: false,
-          lineStyle: { color: "#10b981", width: 1.4, type: "dotted" },
+          lineStyle: { color: CHART_COLORS.envFlow, width: 1.3, type: "dotted" },
+          itemStyle: { color: CHART_COLORS.envFlow },
         },
       ],
     };
@@ -180,9 +184,9 @@ export function WaterUseView() {
       yAxis: { type: "value", name: "Storage (m³)" },
       dataZoom: [{ type: "inside" }],
       series: [
-        { name: "Groundwater", type: "line", data: result.daily.groundwater_storage, showSymbol: false, lineStyle: { color: "#0369a1", width: 1.8 } },
-        { name: "Reservoir", type: "line", data: result.daily.reservoir_storage, showSymbol: false, lineStyle: { color: "#0d9488", width: 1.8 } },
-        { name: "Pending Returns", type: "line", data: result.daily.pending_returns, showSymbol: false, lineStyle: { color: "#f59e0b", width: 1.4 } },
+        { name: "Groundwater", type: "line", data: result.daily.groundwater_storage, showSymbol: false, lineStyle: { color: CHART_COLORS.groundwater, width: 1.6 }, itemStyle: { color: CHART_COLORS.groundwater } },
+        { name: "Reservoir", type: "line", data: result.daily.reservoir_storage, showSymbol: false, lineStyle: { color: CHART_COLORS.reservoir, width: 1.6 }, itemStyle: { color: CHART_COLORS.reservoir } },
+        { name: "Pending Returns", type: "line", data: result.daily.pending_returns, showSymbol: false, lineStyle: { color: CHART_COLORS.pendingReturns, width: 1.3 }, itemStyle: { color: CHART_COLORS.pendingReturns } },
       ],
     };
   }, [result]);
@@ -198,18 +202,18 @@ export function WaterUseView() {
       xAxis: { type: "category", data: names },
       yAxis: { type: "value", name: "Total Volume (m³)" },
       series: [
-        { name: "Surface Supply", type: "bar", stack: "s", data: result.sectors.map((s) => s.surface_withdrawal), itemStyle: { color: "#0891b2" } },
-        { name: "Groundwater Supply", type: "bar", stack: "s", data: result.sectors.map((s) => s.groundwater_withdrawal), itemStyle: { color: "#1d4ed8" } },
-        { name: "Unmet", type: "bar", stack: "s", data: result.sectors.map((s) => s.unmet), itemStyle: { color: "#f43f5e" } },
+        { name: "Surface Supply", type: "bar", stack: "s", barMaxWidth: 44, data: result.sectors.map((s) => s.surface_withdrawal), itemStyle: { color: CHART_COLORS.simulated } },
+        { name: "Groundwater Supply", type: "bar", stack: "s", barMaxWidth: 44, data: result.sectors.map((s) => s.groundwater_withdrawal), itemStyle: { color: CHART_COLORS.simulatedLight } },
+        { name: "Unmet", type: "bar", stack: "s", barMaxWidth: 44, data: result.sectors.map((s) => s.unmet), itemStyle: { color: CHART_COLORS.unmet } },
       ],
     };
   }, [result]);
 
   if (!isDaily) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm space-y-3">
-        <p className="text-sm font-medium text-slate-700">
-          Water-Use & Allocation Lab requires a <strong>daily</strong> catchment.
+      <div className="academic-card space-y-3 p-10 text-center">
+        <p className="font-serif text-sm text-stone-700">
+          Water-use accounting requires a <strong>daily</strong> catchment.
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           {dailyBasins.map((b) => (
@@ -217,7 +221,7 @@ export function WaterUseView() {
               key={b.basin_id}
               type="button"
               onClick={() => setActiveBasinId(b.basin_id)}
-              className="rounded-xl border border-hydro-300 bg-hydro-50 px-4 py-2 text-xs font-semibold text-hydro-800"
+              className="academic-btn-secondary"
             >
               Switch to {b.label}
             </button>
@@ -225,7 +229,7 @@ export function WaterUseView() {
           <button
             type="button"
             onClick={() => void loadSampleById("temperate_daily")}
-            className="rounded-xl bg-hydro-700 px-4 py-2 text-xs font-semibold text-white hover:bg-hydro-800"
+            className="academic-btn-primary"
           >
             Load Greenfield Daily Sample
           </button>
@@ -237,22 +241,24 @@ export function WaterUseView() {
   return (
     <div className="space-y-5">
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded border border-stone-300 border-l-2 border-l-[#8b2e2e] bg-white px-4 py-3 text-xs text-stone-800">
           {error}
         </div>
       )}
 
       {/* Presets & Controls */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="academic-card space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Water-Use & Allocation Lab</h2>
-            <p className="text-xs text-slate-500">
-              Native daily mass-conserving accounting across surface, groundwater, reservoir, and delayed return flows.
+            <h2 className="font-serif text-base font-semibold text-stone-900">
+              Water-Use & Allocation Accounting
+            </h2>
+            <p className="mt-0.5 text-xs text-stone-500">
+              Daily mass-conserving balance across surface water, groundwater, reservoir storage, and delayed return flows.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+            <div className="inline-flex rounded border border-stone-300 bg-white p-0.5">
               {(["priority", "lp"] as const).map((mode) => (
                 <button
                   key={mode}
@@ -261,10 +267,10 @@ export function WaterUseView() {
                     setAllocation(mode);
                     if (result) void handleRun(mode);
                   }}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-sm px-3 py-1 text-xs font-medium transition ${
                     allocation === mode
-                      ? "bg-white text-hydro-800 shadow-sm"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-stone-900 text-white"
+                      : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
                   {mode === "priority" ? "Priority" : "LP Optimal"}
@@ -275,15 +281,15 @@ export function WaterUseView() {
               type="button"
               onClick={() => void handleRun()}
               disabled={running}
-              className="inline-flex items-center gap-2 rounded-xl bg-hydro-700 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-hydro-800 disabled:opacity-60"
+              className="academic-btn-primary"
             >
-              {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+              {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
               Run Allocation
             </button>
           </div>
         </div>
 
-        {/* Preset buttons */}
+        {/* Preset cards */}
         {presets.length > 0 && (
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
             {presets.map((p) => (
@@ -291,23 +297,23 @@ export function WaterUseView() {
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-hydro-400 hover:bg-hydro-50/40"
+                className="rounded border border-stone-200 bg-[#fafaf8] p-3 text-left transition hover:border-stone-500 hover:bg-white"
               >
-                <div className="text-xs font-semibold text-slate-900">{p.name}</div>
-                <div className="mt-1 text-[11px] leading-snug text-slate-500">{p.description}</div>
+                <div className="font-serif text-xs font-semibold text-stone-900">{p.name}</div>
+                <div className="mt-1 text-[11px] leading-relaxed text-stone-500">{p.description}</div>
               </button>
             ))}
           </div>
         )}
 
         {/* Hydro/Reservoir/GW controls */}
-        <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 md:grid-cols-4 xl:grid-cols-6">
-          <label className="text-xs font-medium text-slate-600">
+        <div className="grid grid-cols-2 gap-3 border-t border-stone-200 pt-4 md:grid-cols-4 xl:grid-cols-6">
+          <label className="text-xs text-stone-600">
             Natural Model
             <select
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs"
             >
               {dailyModels.map((m) => (
                 <option key={m.name} value={m.name}>
@@ -316,17 +322,17 @@ export function WaterUseView() {
               ))}
             </select>
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Env. Flow (m³/d)
             <input
               type="number"
               min={0}
               value={envFlow}
               onChange={(e) => setEnvFlow(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Pumping Cap (m³/d)
             <input
               type="number"
@@ -334,10 +340,10 @@ export function WaterUseView() {
               placeholder="Unlimited"
               value={pumpingCap}
               onChange={(e) => setPumpingCap(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Baseflow Fraction
             <input
               type="number"
@@ -346,10 +352,10 @@ export function WaterUseView() {
               step={0.05}
               value={baseflowFrac}
               onChange={(e) => setBaseflowFrac(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             GW Recession
             <input
               type="number"
@@ -358,20 +364,20 @@ export function WaterUseView() {
               step={0.005}
               value={gwRecession}
               onChange={(e) => setGwRecession(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             GW Initial (m³)
             <input
               type="number"
               min={0}
               value={gwInit}
               onChange={(e) => setGwInit(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             GW Capacity (m³)
             <input
               type="number"
@@ -379,20 +385,20 @@ export function WaterUseView() {
               placeholder="Unlimited"
               value={gwCap}
               onChange={(e) => setGwCap(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Reservoir Cap (m³)
             <input
               type="number"
               min={0}
               value={resCap}
               onChange={(e) => setResCap(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Reservoir Init (m³)
             <input
               type="number"
@@ -400,10 +406,10 @@ export function WaterUseView() {
               max={resCap}
               value={resInit}
               onChange={(e) => setResInit(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Res. Release (m³/d)
             <input
               type="number"
@@ -411,33 +417,33 @@ export function WaterUseView() {
               placeholder="Unlimited"
               value={resRelease}
               onChange={(e) => setResRelease(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs text-stone-600">
             Res. Evap (m³/d)
             <input
               type="number"
               min={0}
               value={resEvap}
               onChange={(e) => setResEvap(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+              className="academic-input mt-1 w-full px-2 py-1.5 font-mono text-xs tabular-nums"
             />
           </label>
         </div>
 
         {/* Sector builder */}
-        <div className="space-y-2 border-t border-slate-100 pt-4">
+        <div className="space-y-2 border-t border-stone-200 pt-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-500">
               Demand Sectors ({sectors.length})
             </span>
             <button
               type="button"
               onClick={addSector}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="academic-btn-secondary px-2.5 py-1 text-[11px]"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-3 w-3" />
               Add Sector
             </button>
           </div>
@@ -445,18 +451,18 @@ export function WaterUseView() {
             {sectors.map((s, idx) => (
               <div
                 key={idx}
-                className="grid grid-cols-2 items-end gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 md:grid-cols-4 xl:grid-cols-8"
+                className="grid grid-cols-2 items-end gap-2 rounded border border-stone-200 bg-[#fafaf8] p-3 md:grid-cols-4 xl:grid-cols-8"
               >
-                <label className="text-[11px] font-medium text-slate-600">
+                <label className="text-[11px] text-stone-600">
                   Name
                   <input
                     type="text"
                     value={s.name}
                     onChange={(e) => updateSector(idx, { name: e.target.value })}
-                    className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className="academic-input mt-0.5 w-full px-2 py-1 text-xs"
                   />
                 </label>
-                <label className="text-[11px] font-medium text-slate-600">
+                <label className="text-[11px] text-stone-600">
                   Type
                   <select
                     value={s.sector_type}
@@ -465,7 +471,7 @@ export function WaterUseView() {
                         sector_type: e.target.value as WaterUseSectorSpec["sector_type"],
                       })
                     }
-                    className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className="academic-input mt-0.5 w-full px-2 py-1 text-xs"
                   >
                     <option value="domestic">Domestic</option>
                     <option value="irrigation">Irrigation</option>
@@ -473,31 +479,31 @@ export function WaterUseView() {
                     <option value="custom">Custom</option>
                   </select>
                 </label>
-                <label className="text-[11px] font-medium text-slate-600">
+                <label className="text-[11px] text-stone-600">
                   Source
                   <select
                     value={s.source}
                     onChange={(e) =>
                       updateSector(idx, { source: e.target.value as WaterUseSectorSpec["source"] })
                     }
-                    className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className="academic-input mt-0.5 w-full px-2 py-1 text-xs"
                   >
                     <option value="surface">Surface</option>
                     <option value="groundwater">Groundwater</option>
                     <option value="mixed">Mixed</option>
                   </select>
                 </label>
-                <label className="text-[11px] font-medium text-slate-600">
-                  Priority (0=highest)
+                <label className="text-[11px] text-stone-600">
+                  Priority (0=high)
                   <input
                     type="number"
                     min={0}
                     value={s.priority}
                     onChange={(e) => updateSector(idx, { priority: Number(e.target.value) })}
-                    className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className="academic-input mt-0.5 w-full px-2 py-1 font-mono text-xs tabular-nums"
                   />
                 </label>
-                <label className="text-[11px] font-medium text-slate-600">
+                <label className="text-[11px] text-stone-600">
                   {s.sector_type === "domestic" && s.population !== undefined && s.population !== null
                     ? "Population"
                     : s.sector_type === "irrigation" &&
@@ -511,7 +517,7 @@ export function WaterUseView() {
                       min={0}
                       value={s.population}
                       onChange={(e) => updateSector(idx, { population: Number(e.target.value) })}
-                      className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                      className="academic-input mt-0.5 w-full px-2 py-1 font-mono text-xs tabular-nums"
                     />
                   ) : s.sector_type === "irrigation" &&
                     s.irrigated_area_km2 !== undefined &&
@@ -524,7 +530,7 @@ export function WaterUseView() {
                       onChange={(e) =>
                         updateSector(idx, { irrigated_area_km2: Number(e.target.value) })
                       }
-                      className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                      className="academic-input mt-0.5 w-full px-2 py-1 font-mono text-xs tabular-nums"
                     />
                   ) : (
                     <input
@@ -532,11 +538,11 @@ export function WaterUseView() {
                       min={0}
                       value={s.demand_m3_day ?? 0}
                       onChange={(e) => updateSector(idx, { demand_m3_day: Number(e.target.value) })}
-                      className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                      className="academic-input mt-0.5 w-full px-2 py-1 font-mono text-xs tabular-nums"
                     />
                   )}
                 </label>
-                <label className="text-[11px] font-medium text-slate-600">
+                <label className="text-[11px] text-stone-600">
                   Consumption
                   <input
                     type="number"
@@ -547,10 +553,10 @@ export function WaterUseView() {
                     onChange={(e) =>
                       updateSector(idx, { consumption_fraction: Number(e.target.value) })
                     }
-                    className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className="academic-input mt-0.5 w-full px-2 py-1 font-mono text-xs tabular-nums"
                   />
                 </label>
-                <label className="text-[11px] font-medium text-slate-600">
+                <label className="text-[11px] text-stone-600">
                   Return Delay (d)
                   <input
                     type="number"
@@ -559,15 +565,16 @@ export function WaterUseView() {
                     onChange={(e) =>
                       updateSector(idx, { return_delay_days: Number(e.target.value) })
                     }
-                    className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className="academic-input mt-0.5 w-full px-2 py-1 font-mono text-xs tabular-nums"
                   />
                 </label>
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={() => setSectors((prev) => prev.filter((_, i) => i !== idx))}
-                    className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded border border-stone-200 bg-white p-1.5 text-stone-400 hover:border-stone-400 hover:text-[#8b2e2e]"
                     title="Remove sector"
+                    aria-label={`Remove ${s.name}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -582,8 +589,7 @@ export function WaterUseView() {
       {result && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
-              <CheckCircle2 className="h-4 w-4" />
+            <div className="rounded border border-stone-200 border-l-2 border-l-[#2f5d46] bg-white px-3 py-1.5 font-mono text-xs text-stone-700">
               Mass balance verified · max |error| ={" "}
               {result.summary.maximum_daily_balance_error.toExponential(2)} m³
             </div>
@@ -595,9 +601,9 @@ export function WaterUseView() {
                   `hydrostudio-${result.basin_id}-water-balance.csv`
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="academic-btn-secondary"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3 w-3" />
               Export Water-Balance CSV
             </button>
           </div>
@@ -641,36 +647,44 @@ export function WaterUseView() {
           </div>
 
           {outflowOption && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-900">
-                Natural vs Managed River Outflow ({result.model})
-              </h3>
+            <figure className="academic-card p-4">
+              <figcaption className="mb-2 text-xs text-stone-700">
+                <span className="font-serif text-sm font-semibold text-stone-900">Figure 1.</span>{" "}
+                Natural vs managed river outflow ({result.model})
+              </figcaption>
               <EChart option={outflowOption} height={310} />
-            </div>
+            </figure>
           )}
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {storageOption && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h3 className="mb-2 text-sm font-semibold text-slate-900">Storage Trajectories</h3>
+              <figure className="academic-card p-4">
+                <figcaption className="mb-2 text-xs text-stone-700">
+                  <span className="font-serif text-sm font-semibold text-stone-900">Figure 2.</span>{" "}
+                  Storage trajectories
+                </figcaption>
                 <EChart option={storageOption} height={270} />
-              </div>
+              </figure>
             )}
             {sectorOption && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h3 className="mb-2 text-sm font-semibold text-slate-900">
-                  Sector Supply vs Unmet Breakdown
-                </h3>
+              <figure className="academic-card p-4">
+                <figcaption className="mb-2 text-xs text-stone-700">
+                  <span className="font-serif text-sm font-semibold text-stone-900">Figure 3.</span>{" "}
+                  Sector supply vs unmet demand
+                </figcaption>
                 <EChart option={sectorOption} height={270} />
-              </div>
+              </figure>
             )}
           </div>
 
           {result.sectors.length > 0 && (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <table className="min-w-full divide-y divide-slate-200 text-xs">
+            <div className="academic-card overflow-x-auto p-4">
+              <h3 className="mb-3 font-serif text-sm font-semibold text-stone-900">
+                Table 1. Sector Water Allocation Summary
+              </h3>
+              <table className="academic-table">
                 <thead>
-                  <tr className="text-left text-slate-500">
+                  <tr>
                     <th className="py-2 pr-3">Sector</th>
                     <th className="py-2 pr-3">Requested</th>
                     <th className="py-2 pr-3">Surface</th>
@@ -679,18 +693,18 @@ export function WaterUseView() {
                     <th className="py-2">Fulfillment</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 tabular-nums">
+                <tbody className="font-mono tabular-nums">
                   {result.sectors.map((s) => (
                     <tr key={s.name}>
-                      <td className="py-2 pr-3 font-semibold text-slate-800">{s.name}</td>
+                      <td className="py-2 pr-3 font-sans font-medium text-stone-800">{s.name}</td>
                       <td className="py-2 pr-3">{formatVolume(s.requested)}</td>
                       <td className="py-2 pr-3">{formatVolume(s.surface_withdrawal)}</td>
                       <td className="py-2 pr-3">{formatVolume(s.groundwater_withdrawal)}</td>
-                      <td className="py-2 pr-3 text-rose-600">{formatVolume(s.unmet)}</td>
-                      <td className="py-2">
-                        <span className="font-semibold text-hydro-800">
-                          {s.fulfillment_pct.toFixed(1)}%
-                        </span>
+                      <td className={`py-2 pr-3 ${s.unmet > 0 ? "text-[#8b2e2e]" : "text-stone-500"}`}>
+                        {formatVolume(s.unmet)}
+                      </td>
+                      <td className="py-2 font-semibold text-stone-900">
+                        {s.fulfillment_pct.toFixed(1)}%
                       </td>
                     </tr>
                   ))}

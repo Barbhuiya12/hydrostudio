@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import { EChart } from "../components/EChart";
 import { formatScore, MetricBadge } from "../components/MetricBadge";
 import { useWorkspace } from "../context/WorkspaceContext";
+import { CHART_COLORS } from "../utils/chartTheme";
 import type { CalibrationResultPayload, JobResponse } from "../types";
 
 const OBJECTIVES = ["nse", "kge", "rmse", "log_nse"] as const;
@@ -39,12 +40,10 @@ export function CalibrationView() {
   const [seed, setSeed] = useState(42);
   const [polish, setPolish] = useState(false);
 
-  // Per-parameter bounds & locking
   const [locked, setLocked] = useState<Record<string, boolean>>({});
   const [fixedValues, setFixedValues] = useState<Record<string, number>>({});
   const [customBounds, setCustomBounds] = useState<Record<string, [number, number]>>({});
 
-  // Job state
   const [job, setJob] = useState<JobResponse<CalibrationResultPayload> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,7 +73,6 @@ export function CalibrationView() {
     setCustomBounds(nextBounds);
   }, [modelMeta]);
 
-  // Poll job while running
   useEffect(() => {
     if (!job || job.status === "completed" || job.status === "failed") return;
     const timer = window.setInterval(async () => {
@@ -143,7 +141,7 @@ export function CalibrationView() {
         meta: {},
         progress: [],
         progress_pct: 2,
-        message: "Starting calibration...",
+        message: "Starting calibration…",
         result: null,
         error: null,
       });
@@ -179,9 +177,9 @@ export function CalibrationView() {
         name,
         type: "line",
         data,
-        smooth: true,
+        smooth: false,
         showSymbol: false,
-        lineStyle: { width: 2 },
+        lineStyle: { width: 1.6 },
       })),
     };
   }, [job, method]);
@@ -193,7 +191,12 @@ export function CalibrationView() {
     const areas: unknown[] = [];
     if (d.split_dates.warmup_end_date) {
       areas.push([
-        { name: "Warmup", xAxis: d.dates[0], itemStyle: { color: "rgba(148,163,184,0.22)" } },
+        {
+          name: "Warmup",
+          xAxis: d.dates[0],
+          itemStyle: { color: CHART_COLORS.warmupArea },
+          label: { color: CHART_COLORS.observedMuted, fontSize: 10 },
+        },
         { xAxis: d.split_dates.warmup_end_date },
       ]);
     }
@@ -202,7 +205,8 @@ export function CalibrationView() {
         {
           name: "Validation",
           xAxis: d.split_dates.validation_start_date,
-          itemStyle: { color: "rgba(16,185,129,0.14)" },
+          itemStyle: { color: CHART_COLORS.validationArea },
+          label: { color: CHART_COLORS.simulated, fontSize: 10 },
         },
         { xAxis: d.dates[d.dates.length - 1] },
       ]);
@@ -224,14 +228,16 @@ export function CalibrationView() {
           type: "line",
           data: d.qobs,
           showSymbol: false,
-          lineStyle: { color: "#475569", width: 1.3, opacity: 0.7 },
+          lineStyle: { color: CHART_COLORS.observedMuted, width: 1.2, opacity: 0.85 },
+          itemStyle: { color: CHART_COLORS.observedMuted },
         },
         {
           name: "Simulated",
           type: "line",
           data: d.qsim,
           showSymbol: false,
-          lineStyle: { color: "#0e7490", width: 1.8 },
+          lineStyle: { color: CHART_COLORS.simulated, width: 1.6 },
+          itemStyle: { color: CHART_COLORS.simulated },
           markArea: { silent: true, data: areas },
         },
       ],
@@ -240,12 +246,14 @@ export function CalibrationView() {
 
   if (!activeBasin) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-        <p className="text-sm font-medium text-slate-700">Load a catchment first to calibrate models.</p>
+      <div className="academic-card p-10 text-center">
+        <p className="font-serif text-sm text-stone-700">
+          Load a catchment first to calibrate models.
+        </p>
         <button
           type="button"
           onClick={() => setActiveTab("data")}
-          className="mt-3 rounded-xl bg-hydro-700 px-4 py-2 text-xs font-semibold text-white hover:bg-hydro-800"
+          className="academic-btn-primary mt-4"
         >
           Go to Data & Catchments
         </button>
@@ -259,23 +267,27 @@ export function CalibrationView() {
   return (
     <div className="space-y-5">
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded border border-stone-300 border-l-2 border-l-[#8b2e2e] bg-white px-4 py-3 text-xs text-stone-800">
           {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Config panel */}
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-5">
-          <h2 className="text-base font-semibold text-slate-900">Calibration Setup</h2>
+        <section className="academic-card space-y-4 p-5 xl:col-span-5">
+          <div className="border-b border-stone-200 pb-2">
+            <h2 className="font-serif text-base font-semibold text-stone-900">
+              Calibration Configuration
+            </h2>
+          </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs text-stone-600">
               Model
               <select
                 value={selectedModel}
                 onChange={(e) => setSelectedModel(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs"
               >
                 {compatibleModels.map((m) => (
                   <option key={m.name} value={m.name}>
@@ -284,18 +296,18 @@ export function CalibrationView() {
                 ))}
               </select>
             </label>
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs text-stone-600">
               Optimizer
               <select
                 value={method}
                 onChange={(e) => setMethod(e.target.value as "de" | "lhs")}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                className="academic-input mt-1 w-full px-2.5 py-1.5 text-xs"
               >
                 <option value="de">Differential Evolution (DE)</option>
                 <option value="lhs">Latin Hypercube Search (LHS)</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs text-stone-600">
               Warmup Steps
               <input
                 type="number"
@@ -303,11 +315,11 @@ export function CalibrationView() {
                 max={activeBasin.n_steps - 4}
                 value={warmup}
                 onChange={(e) => setWarmup(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900"
+                className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs tabular-nums"
               />
             </label>
-            <label className="text-xs font-medium text-slate-600">
-              Cal Fraction ({Math.round(calFraction * 100)}%)
+            <label className="text-xs text-stone-600">
+              Calibration Split ({Math.round(calFraction * 100)}%)
               <input
                 type="range"
                 min={0.3}
@@ -321,7 +333,7 @@ export function CalibrationView() {
 
             {method === "de" ? (
               <>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs text-stone-600">
                   Max Generations
                   <input
                     type="number"
@@ -329,10 +341,10 @@ export function CalibrationView() {
                     max={500}
                     value={maxiter}
                     onChange={(e) => setMaxiter(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900"
+                    className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs tabular-nums"
                   />
                 </label>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs text-stone-600">
                   Pop Size Multiplier
                   <input
                     type="number"
@@ -340,12 +352,12 @@ export function CalibrationView() {
                     max={40}
                     value={popsize}
                     onChange={(e) => setPopsize(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900"
+                    className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs tabular-nums"
                   />
                 </label>
               </>
             ) : (
-              <label className="col-span-2 text-xs font-medium text-slate-600">
+              <label className="col-span-2 text-xs text-stone-600">
                 LHS Samples
                 <input
                   type="number"
@@ -353,12 +365,12 @@ export function CalibrationView() {
                   max={20000}
                   value={samples}
                   onChange={(e) => setSamples(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900"
+                  className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs tabular-nums"
                 />
               </label>
             )}
 
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs text-stone-600">
               Multi-Start Runs
               <input
                 type="number"
@@ -366,46 +378,47 @@ export function CalibrationView() {
                 max={10}
                 value={starts}
                 onChange={(e) => setStarts(Math.max(1, Math.min(10, Number(e.target.value))))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900"
+                className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs tabular-nums"
               />
             </label>
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs text-stone-600">
               Random Seed
               <input
                 type="number"
                 min={0}
                 value={seed}
                 onChange={(e) => setSeed(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900"
+                className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs tabular-nums"
               />
             </label>
           </div>
 
           {method === "de" && (
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+            <label className="flex items-center gap-2 text-xs text-stone-600">
               <input
                 type="checkbox"
                 checked={polish}
                 onChange={(e) => setPolish(e.target.checked)}
-                className="rounded border-slate-300"
+                className="accent-stone-900"
               />
               Local polish after differential evolution (L-BFGS-B)
             </label>
           )}
 
           {/* Objective selector */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+          <div className="space-y-2.5 rounded border border-stone-200 bg-[#fafaf8] p-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-500">
                 Objective Function
               </span>
-              <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+              <label className="inline-flex items-center gap-1.5 text-xs text-stone-600">
                 <input
                   type="checkbox"
                   checked={multiObjective}
                   onChange={(e) => setMultiObjective(e.target.checked)}
+                  className="accent-stone-900"
                 />
-                Weighted Multi-Obj
+                Weighted Multi-Objective
               </label>
             </div>
             {!multiObjective ? (
@@ -415,10 +428,10 @@ export function CalibrationView() {
                     key={obj}
                     type="button"
                     onClick={() => setSingleObjective(obj)}
-                    className={`rounded-lg px-2 py-1.5 text-xs font-semibold uppercase transition ${
+                    className={`rounded px-2 py-1.5 font-mono text-[11px] uppercase transition ${
                       singleObjective === obj
-                        ? "bg-hydro-700 text-white"
-                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                        ? "bg-stone-900 text-white"
+                        : "border border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
                     }`}
                   >
                     {obj.replace("_", "-")}
@@ -429,7 +442,7 @@ export function CalibrationView() {
               <div className="space-y-1.5">
                 {OBJECTIVES.map((obj) => (
                   <div key={obj} className="flex items-center justify-between gap-2 text-xs">
-                    <label className="inline-flex items-center gap-2 font-medium uppercase text-slate-700">
+                    <label className="inline-flex items-center gap-2 font-mono uppercase text-stone-700">
                       <input
                         type="checkbox"
                         checked={objWeights[obj].enabled}
@@ -439,6 +452,7 @@ export function CalibrationView() {
                             [obj]: { ...prev[obj], enabled: e.target.checked },
                           }))
                         }
+                        className="accent-stone-900"
                       />
                       {obj.replace("_", "-")}
                     </label>
@@ -455,7 +469,7 @@ export function CalibrationView() {
                           [obj]: { ...prev[obj], weight: Number(e.target.value) },
                         }))
                       }
-                      className="w-20 rounded border border-slate-300 bg-white px-2 py-0.5 text-right tabular-nums disabled:opacity-40"
+                      className="academic-input w-20 px-2 py-0.5 text-right font-mono tabular-nums disabled:opacity-40"
                     />
                   </div>
                 ))}
@@ -464,9 +478,9 @@ export function CalibrationView() {
           </div>
 
           {/* Parameter Bounds & Locking */}
-          <div className="space-y-2 border-t border-slate-100 pt-3">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Parameter Bounds & Locking
+          <div className="space-y-2 border-t border-stone-200 pt-3">
+            <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-500">
+              Parameter Bounds & Fixed Constraints
             </div>
             <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {modelMeta?.calibrated_parameters.map((key) => {
@@ -476,23 +490,23 @@ export function CalibrationView() {
                 return (
                   <div
                     key={key}
-                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
-                      isLocked ? "border-amber-200 bg-amber-50/50" : "border-slate-200 bg-white"
+                    className={`flex items-center gap-2 rounded border px-2.5 py-1.5 text-xs ${
+                      isLocked ? "border-stone-400 bg-stone-100" : "border-stone-200 bg-white"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => setLocked((prev) => ({ ...prev, [key]: !prev[key] }))}
-                      className="text-slate-500 hover:text-slate-800"
-                      title={isLocked ? "Unlock parameter" : "Lock parameter at fixed value"}
+                      className="text-stone-500 hover:text-stone-900"
+                      title={isLocked ? "Unlock parameter" : "Fix parameter value"}
                     >
                       {isLocked ? (
-                        <Lock className="h-3.5 w-3.5 text-amber-600" />
+                        <Lock className="h-3.5 w-3.5 text-[#8a5a19]" />
                       ) : (
                         <Unlock className="h-3.5 w-3.5" />
                       )}
                     </button>
-                    <span className="w-16 font-mono font-semibold text-slate-700">{key}</span>
+                    <span className="w-16 font-mono font-medium text-stone-800">{key}</span>
                     {isLocked ? (
                       <input
                         type="number"
@@ -501,7 +515,7 @@ export function CalibrationView() {
                         onChange={(e) =>
                           setFixedValues((prev) => ({ ...prev, [key]: Number(e.target.value) }))
                         }
-                        className="flex-1 rounded border border-amber-300 bg-white px-2 py-0.5 font-mono text-xs"
+                        className="academic-input flex-1 px-2 py-0.5 font-mono text-xs tabular-nums"
                       />
                     ) : (
                       <div className="flex flex-1 items-center gap-1.5">
@@ -515,9 +529,9 @@ export function CalibrationView() {
                               [key]: [Number(e.target.value), pair[1]],
                             }))
                           }
-                          className="w-full rounded border border-slate-200 px-1.5 py-0.5 font-mono text-xs"
+                          className="academic-input w-full px-1.5 py-0.5 font-mono text-xs tabular-nums"
                         />
-                        <span className="text-slate-400">–</span>
+                        <span className="text-stone-400">–</span>
                         <input
                           type="number"
                           step="any"
@@ -528,7 +542,7 @@ export function CalibrationView() {
                               [key]: [pair[0], Number(e.target.value)],
                             }))
                           }
-                          className="w-full rounded border border-slate-200 px-1.5 py-0.5 font-mono text-xs"
+                          className="academic-input w-full px-1.5 py-0.5 font-mono text-xs tabular-nums"
                         />
                       </div>
                     )}
@@ -542,14 +556,14 @@ export function CalibrationView() {
             type="button"
             onClick={handleRun}
             disabled={isRunning || !activeBasin.has_qobs}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-hydro-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-hydro-800 disabled:opacity-60"
+            className="academic-btn-primary w-full py-2.5"
           >
-            {isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-            {isRunning ? "Calibrating..." : "Run Calibration"}
+            {isRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+            {isRunning ? "Calibrating…" : "Run Calibration"}
           </button>
           {!activeBasin.has_qobs && (
-            <p className="text-xs text-amber-700">
-              This catchment has no observed discharge (`qobs`), so calibration is disabled.
+            <p className="text-xs text-[#8a5a19]">
+              This catchment has no observed discharge (qobs); calibration requires observed data.
             </p>
           )}
         </section>
@@ -557,44 +571,44 @@ export function CalibrationView() {
         {/* Progress & Results */}
         <section className="space-y-4 xl:col-span-7">
           {!job && (
-            <div className="flex h-full min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-              <p className="text-sm font-medium text-slate-600">
-                Configure your optimizer, split, and parameter bounds, then click Run Calibration.
+            <div className="flex h-full min-h-[300px] flex-col items-center justify-center rounded border border-dashed border-stone-300 bg-white p-8 text-center">
+              <p className="font-serif text-sm text-stone-700">
+                Configure optimizer settings, split ratio, and parameter bounds, then run calibration.
               </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Chronological validation is strictly isolated from the objective loss.
+              <p className="mt-1 text-xs text-stone-500">
+                The chronological validation period is strictly excluded from the objective function.
               </p>
             </div>
           )}
 
           {job && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="academic-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  {isRunning && <Loader2 className="h-4 w-4 animate-spin text-hydro-700" />}
-                  <span className="text-sm font-semibold capitalize text-slate-900">
+                  {isRunning && <Loader2 className="h-3.5 w-3.5 animate-spin text-stone-700" />}
+                  <span className="font-mono text-xs font-medium uppercase text-stone-900">
                     {job.status}
                   </span>
-                  <span className="text-xs text-slate-500">{job.message}</span>
+                  <span className="text-xs text-stone-500">{job.message}</span>
                 </div>
-                <span className="text-xs font-semibold tabular-nums text-hydro-700">
+                <span className="font-mono text-xs tabular-nums text-stone-700">
                   {job.progress_pct.toFixed(0)}%
                 </span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-2 h-1.5 overflow-hidden rounded-sm bg-stone-200">
                 <div
                   className={`h-full transition-all duration-300 ${
                     job.status === "failed"
-                      ? "bg-rose-500"
+                      ? "bg-[#8b2e2e]"
                       : job.status === "completed"
-                        ? "bg-emerald-500"
-                        : "bg-hydro-600"
+                        ? "bg-[#2f5d46]"
+                        : "bg-hydro-700"
                   }`}
                   style={{ width: `${job.progress_pct}%` }}
                 />
               </div>
               {job.error && (
-                <div className="mt-3 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700">
+                <div className="mt-3 rounded border-l-2 border-[#8b2e2e] bg-stone-50 p-2.5 text-xs text-stone-800">
                   {job.error}
                 </div>
               )}
@@ -602,15 +616,17 @@ export function CalibrationView() {
           )}
 
           {convergenceOption && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-900">Live Convergence Curve</h3>
+            <figure className="academic-card p-4">
+              <figcaption className="mb-2 text-xs text-stone-700">
+                <span className="font-serif text-sm font-semibold text-stone-900">Figure 1.</span>{" "}
+                Objective loss convergence trajectory
+              </figcaption>
               <EChart option={convergenceOption} height={220} />
-            </div>
+            </figure>
           )}
 
           {result && (
             <>
-              {/* Actions */}
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -619,13 +635,13 @@ export function CalibrationView() {
                       basinId: result.basin_id,
                       model: result.model,
                       parameters: result.parameters,
-                      sourceLabel: `${result.model} calibration (loss=${result.objective_loss.toFixed(4)})`,
+                      sourceLabel: `${result.model} calibration (loss = ${result.objective_loss.toFixed(4)})`,
                     })
                   }
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                  className="academic-btn-primary"
                 >
-                  <Send className="h-3.5 w-3.5" />
-                  Send to Simulator
+                  <Send className="h-3 w-3" />
+                  Send to Model Explorer
                 </button>
                 <button
                   type="button"
@@ -635,14 +651,13 @@ export function CalibrationView() {
                       `hydrostudio-${result.basin_id}-${result.model}-report.zip`
                     )
                   }
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+                  className="academic-btn-secondary"
                 >
-                  <Archive className="h-3.5 w-3.5" />
+                  <Archive className="h-3 w-3" />
                   Export ZIP Report
                 </button>
               </div>
 
-              {/* Cal vs Val metrics */}
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <MetricBadge
                   label="Cal NSE"
@@ -670,43 +685,39 @@ export function CalibrationView() {
                 />
               </div>
 
-              {/* Shaded hydrograph */}
               {hydrographOption && (
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-slate-900">
-                      Calibrated Hydrograph (Shaded Warmup / Validation)
-                    </h3>
-                    <span className="text-xs text-slate-500 tabular-nums">
-                      {result.evaluations} evals · {result.elapsed_seconds.toFixed(2)}s
+                <figure className="academic-card p-4">
+                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                    <figcaption className="text-xs text-stone-700">
+                      <span className="font-serif text-sm font-semibold text-stone-900">Figure 2.</span>{" "}
+                      Calibrated hydrograph with warmup and validation periods shaded
+                    </figcaption>
+                    <span className="font-mono text-[11px] text-stone-500 tabular-nums">
+                      {result.evaluations} evals · {result.elapsed_seconds.toFixed(2)} s
                     </span>
                   </div>
                   <EChart option={hydrographOption} height={310} />
-                </div>
+                </figure>
               )}
 
-              {/* Fitted parameters */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h3 className="mb-3 text-sm font-semibold text-slate-900">Fitted Parameters</h3>
+              <div className="academic-card p-4">
+                <h3 className="mb-3 font-serif text-sm font-semibold text-stone-900">
+                  Table 1. Fitted Parameter Estimates
+                </h3>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {Object.entries(result.bounds).map(([key, [low, high]]) => {
                     const val = result.parameters[key];
                     const pct = Math.max(0, Math.min(100, ((val - low) / (high - low)) * 100));
                     return (
-                      <div key={key} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
-                        <div className="flex justify-between text-xs">
-                          <span className="font-mono font-semibold text-slate-700">{key}</span>
-                          <span className="font-mono font-semibold tabular-nums text-hydro-800">
-                            {val.toFixed(4)}
-                          </span>
+                      <div key={key} className="rounded border border-stone-200 bg-[#fafaf8] px-3 py-2">
+                        <div className="flex justify-between font-mono text-xs">
+                          <span className="font-medium text-stone-800">{key}</span>
+                          <span className="tabular-nums text-stone-900">{val.toFixed(4)}</span>
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-200">
-                          <div
-                            className="h-full rounded-full bg-hydro-600"
-                            style={{ width: `${pct}%` }}
-                          />
+                        <div className="mt-1.5 h-1 w-full bg-stone-200">
+                          <div className="h-full bg-stone-700" style={{ width: `${pct}%` }} />
                         </div>
-                        <div className="mt-0.5 flex justify-between text-[10px] text-slate-400 tabular-nums">
+                        <div className="mt-0.5 flex justify-between font-mono text-[10px] text-stone-400 tabular-nums">
                           <span>{low}</span>
                           <span>{high}</span>
                         </div>
@@ -717,27 +728,28 @@ export function CalibrationView() {
               </div>
 
               {result.trials.length > 1 && (
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <h3 className="mb-2 text-sm font-semibold text-slate-900">
-                    Multi-Start Trials (selected by training loss)
+                <div className="academic-card overflow-x-auto p-4">
+                  <h3 className="mb-3 font-serif text-sm font-semibold text-stone-900">
+                    Table 2. Multi-Start Trials (selected by training loss)
                   </h3>
-                  <table className="min-w-full divide-y divide-slate-200 text-xs">
+                  <table className="academic-table">
                     <thead>
-                      <tr className="text-left text-slate-500">
-                        <th className="py-1.5 pr-3">Start</th>
-                        <th className="py-1.5 pr-3">Seed</th>
-                        <th className="py-1.5 pr-3">Loss</th>
-                        <th className="py-1.5 pr-3">Cal NSE</th>
-                        <th className="py-1.5 pr-3">Val NSE</th>
-                        <th className="py-1.5 pr-3">Evals</th>
-                        <th className="py-1.5">Time</th>
+                      <tr>
+                        <th className="py-2 pr-3">Start</th>
+                        <th className="py-2 pr-3">Seed</th>
+                        <th className="py-2 pr-3">Loss</th>
+                        <th className="py-2 pr-3">Cal NSE</th>
+                        <th className="py-2 pr-3">Val NSE</th>
+                        <th className="py-2 pr-3">Evals</th>
+                        <th className="py-2">Time</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 tabular-nums">
+                    <tbody className="font-mono tabular-nums">
                       {result.trials.map((t) => (
-                        <tr key={t.start} className={t.is_best ? "bg-emerald-50/70 font-semibold" : ""}>
+                        <tr key={t.start} className={t.is_best ? "bg-stone-100/80 font-semibold" : ""}>
                           <td className="py-1.5 pr-3">
-                            #{t.start} {t.is_best && "★"}
+                            {t.start}
+                            {t.is_best ? " *" : ""}
                           </td>
                           <td className="py-1.5 pr-3">{t.seed}</td>
                           <td className="py-1.5 pr-3">{t.objective_loss.toFixed(4)}</td>
@@ -749,6 +761,9 @@ export function CalibrationView() {
                       ))}
                     </tbody>
                   </table>
+                  <p className="mt-2 text-[11px] italic text-stone-500">
+                    * Selected parameter set (lowest training-period objective loss).
+                  </p>
                 </div>
               )}
             </>

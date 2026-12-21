@@ -1,14 +1,4 @@
-import React from "react";
-import {
-  Activity,
-  BarChart3,
-  Database,
-  Droplets,
-  SlidersHorizontal,
-  Target,
-  Trophy,
-  X,
-} from "lucide-react";
+import { X } from "lucide-react";
 import { WorkspaceProvider, useWorkspace } from "./context/WorkspaceContext";
 import { ArenaView } from "./views/ArenaView";
 import { CalibrationView } from "./views/CalibrationView";
@@ -18,13 +8,18 @@ import { SimulatorView } from "./views/SimulatorView";
 import { WaterUseView } from "./views/WaterUseView";
 import type { TabId } from "./types";
 
-const NAV_ITEMS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ className?: string }>; desc: string }> = [
-  { id: "data", label: "Data & Catchments", icon: Database, desc: "Samples, CSV upload & forcings" },
-  { id: "simulator", label: "Model Explorer", icon: SlidersHorizontal, desc: "Live sliders & diagnostics" },
-  { id: "calibration", label: "Calibration Studio", icon: Target, desc: "DE, LHS & multi-start" },
-  { id: "arena", label: "Model Arena", icon: Trophy, desc: "Multi-basin comparison" },
-  { id: "sensitivity", label: "Sensitivity Lab", icon: Activity, desc: "Morris & Sobol indices" },
-  { id: "water-use", label: "Water-Use Lab", icon: Droplets, desc: "Priority & LP allocation" },
+const NAV_ITEMS: Array<{
+  id: TabId;
+  index: string;
+  label: string;
+  desc: string;
+}> = [
+  { id: "data", index: "01", label: "Data & Catchments", desc: "Samples, CSV import & forcings" },
+  { id: "simulator", index: "02", label: "Model Explorer", desc: "Parameters & diagnostics" },
+  { id: "calibration", index: "03", label: "Calibration Studio", desc: "DE, LHS & multi-start" },
+  { id: "arena", index: "04", label: "Model Arena", desc: "Multi-basin comparison" },
+  { id: "sensitivity", index: "05", label: "Sensitivity Lab", desc: "Morris & Sobol indices" },
+  { id: "water-use", index: "06", label: "Water-Use Lab", desc: "Priority & LP allocation" },
 ];
 
 function Shell() {
@@ -46,51 +41,57 @@ function Shell() {
   const currentNav = NAV_ITEMS.find((n) => n.id === activeTab)!;
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-hydro-800 text-white shadow-sm">
-            <Droplets className="h-5 w-5" />
+    <div className="flex min-h-screen bg-[#f9f8f5] text-stone-900">
+      {/* Editorial Sidebar */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-stone-200 bg-[#f4f2ec] lg:flex">
+        <div className="border-b border-stone-200 px-5 py-5">
+          <div className="font-serif text-xl font-semibold tracking-tight text-stone-900">
+            HydroStudio
           </div>
-          <div>
-            <div className="text-sm font-bold tracking-tight text-slate-900">HydroStudio</div>
-            <div className="text-[11px] font-medium text-slate-400">v{version} · Workbench</div>
+          <div className="mt-0.5 font-mono text-[11px] text-stone-500">
+            v{version} · Hydrology Workbench
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3">
+        <nav className="flex-1 py-3">
           {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
             const active = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                className={`flex w-full items-start gap-3 border-l-2 px-5 py-2.5 text-left transition ${
                   active
-                    ? "bg-hydro-50 text-hydro-800 ring-1 ring-hydro-200"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    ? "border-stone-900 bg-white/90 text-stone-950"
+                    : "border-transparent text-stone-600 hover:bg-stone-200/40 hover:text-stone-900"
                 }`}
               >
-                <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${active ? "text-hydro-700" : "text-slate-400"}`} />
+                <span
+                  className={`mt-0.5 font-mono text-[10px] tabular-nums ${
+                    active ? "text-stone-900" : "text-stone-400"
+                  }`}
+                >
+                  {item.index}
+                </span>
                 <div>
-                  <div className="text-xs font-semibold">{item.label}</div>
-                  <div className="text-[11px] opacity-70">{item.desc}</div>
+                  <div className={`text-[13px] leading-tight ${active ? "font-semibold" : "font-medium"}`}>
+                    {item.label}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-stone-500">{item.desc}</div>
                 </div>
               </button>
             );
           })}
         </nav>
 
-        <div className="border-t border-slate-100 p-4 text-[11px] text-slate-400">
-          <div className="flex items-center gap-1.5 font-medium text-slate-500">
-            <BarChart3 className="h-3.5 w-3.5" />
-            61 Python models ready
-          </div>
-          <p className="mt-1 leading-snug">
-            14 core + 47 native Python MARRMoT v2 structures.
+        <div className="border-t border-stone-200 px-5 py-4 text-[11px] text-stone-500">
+          <div className="font-medium text-stone-700">61 native Python models</div>
+          <p className="mt-1 leading-relaxed">
+            14 core lumped structures and 47 MARRMoT v2.1.1 structures.
+          </p>
+          <p className="mt-2 font-mono text-[10px] text-stone-400">
+            License: GPL-3.0-only
           </p>
         </div>
       </aside>
@@ -98,20 +99,25 @@ function Shell() {
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-5 py-3 backdrop-blur">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-[#f9f8f5]/95 px-6 py-3.5 backdrop-blur-sm">
+          <div className="flex items-baseline gap-3">
+            <span className="hidden font-mono text-xs text-stone-400 sm:inline">
+              §{currentNav.index}
+            </span>
             <div>
-              <h1 className="text-base font-bold text-slate-900">{currentNav.label}</h1>
-              <p className="hidden text-xs text-slate-500 sm:block">{currentNav.desc}</p>
+              <h1 className="font-serif text-lg font-semibold leading-tight text-stone-900">
+                {currentNav.label}
+              </h1>
+              <p className="hidden text-xs text-stone-500 sm:block">{currentNav.desc}</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
             {basins.length > 0 ? (
               <select
                 value={activeBasinId ?? ""}
                 onChange={(e) => setActiveBasinId(e.target.value)}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800"
+                className="academic-input px-2.5 py-1.5 text-xs font-medium"
               >
                 {basins.map((b) => (
                   <option key={b.basin_id} value={b.basin_id}>
@@ -123,20 +129,22 @@ function Shell() {
               <button
                 type="button"
                 onClick={() => void loadSampleById("temperate_daily")}
-                className="rounded-xl bg-hydro-50 px-3 py-1.5 text-xs font-semibold text-hydro-700 hover:bg-hydro-100"
+                className="academic-btn-secondary"
               >
-                + Quick-Load Sample
+                Load Sample Catchment
               </button>
             )}
 
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs">
+            <div className="inline-flex rounded border border-stone-300 bg-white p-0.5 text-xs">
               {(["m3/s", "mm"] as const).map((u) => (
                 <button
                   key={u}
                   type="button"
                   onClick={() => setUnit(u)}
-                  className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                    unit === u ? "bg-white text-hydro-800 shadow-sm" : "text-slate-500 hover:text-slate-800"
+                  className={`rounded-sm px-2.5 py-1 font-mono text-[11px] transition ${
+                    unit === u
+                      ? "bg-stone-900 text-white"
+                      : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
                   {u === "m3/s" ? "m³/s" : "mm"}
@@ -145,7 +153,7 @@ function Shell() {
             </div>
 
             {activeBasin && (
-              <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 md:inline-block tabular-nums">
+              <span className="hidden font-mono text-[11px] text-stone-500 tabular-nums md:inline-block">
                 {activeBasin.area_km2} km² · {activeBasin.n_steps} steps
               </span>
             )}
@@ -153,31 +161,40 @@ function Shell() {
         </header>
 
         {/* Mobile nav strip */}
-        <div className="flex gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
+        <div className="flex gap-1 overflow-x-auto border-b border-stone-200 bg-[#f4f2ec] px-4 py-2 lg:hidden">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                activeTab === item.id ? "bg-hydro-700 text-white" : "bg-slate-100 text-slate-600"
+              className={`shrink-0 rounded px-2.5 py-1 text-xs font-medium ${
+                activeTab === item.id
+                  ? "bg-stone-900 text-white"
+                  : "text-stone-600 hover:bg-stone-200/60"
               }`}
             >
-              {item.label}
+              {item.index}. {item.label}
             </button>
           ))}
         </div>
 
         {error && (
-          <div className="mx-5 mt-4 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800">
-            <span>{error}</span>
-            <button type="button" onClick={clearError} className="text-rose-600 hover:text-rose-900">
-              <X className="h-4 w-4" />
-            </button>
+          <div className="mx-auto mt-4 w-full max-w-[1440px] px-6">
+            <div className="flex items-center justify-between rounded border border-stone-300 border-l-2 border-l-[#8b2e2e] bg-white px-4 py-2.5 text-xs text-stone-800">
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={clearError}
+                className="text-stone-400 hover:text-stone-800"
+                aria-label="Dismiss error"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         )}
 
-        <main className="flex-1 p-5">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-6">
           {activeTab === "data" && <DataView />}
           {activeTab === "simulator" && <SimulatorView />}
           {activeTab === "calibration" && <CalibrationView />}

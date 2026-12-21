@@ -38,7 +38,7 @@ interface WorkspaceContextValue {
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
-  const [version, setVersion] = useState("1.0.0");
+  const [version, setVersion] = useState("1.0.2");
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [samples, setSamples] = useState<SampleInfo[]>([]);
   const [basins, setBasins] = useState<BasinSummary[]>([]);

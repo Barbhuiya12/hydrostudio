@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { Download, Loader2, RotateCcw } from "lucide-react";
 import { api } from "../api/client";
 import { EChart } from "../components/EChart";
 import { MetricBadge } from "../components/MetricBadge";
 import { useWorkspace } from "../context/WorkspaceContext";
+import { CHART_COLORS } from "../utils/chartTheme";
 import type { SimulateResponse } from "../types";
 
 export function SimulatorView() {
@@ -46,7 +47,7 @@ export function SimulatorView() {
       setSelectedModel(simulatorPrefill.model);
       setParams(simulatorPrefill.parameters);
       setWarmup(activeBasin.recommended_warmup);
-      setPrefillBanner(`Loaded calibrated parameters from ${simulatorPrefill.sourceLabel}`);
+      setPrefillBanner(`Loaded calibrated parameters from ${simulatorPrefill.sourceLabel}.`);
       consumeSimulatorPrefill();
       return;
     }
@@ -107,7 +108,8 @@ export function SimulatorView() {
             {
               name: "Warmup",
               xAxis: d.dates[0],
-              itemStyle: { color: "rgba(148,163,184,0.18)" },
+              itemStyle: { color: CHART_COLORS.warmupArea },
+              label: { color: CHART_COLORS.observedMuted, fontSize: 10 },
             },
             { xAxis: d.split_dates.warmup_end_date },
           ],
@@ -132,8 +134,8 @@ export function SimulatorView() {
                 type: "line",
                 data: d.qobs,
                 showSymbol: false,
-                lineStyle: { color: "#475569", width: 1.3, opacity: 0.75 },
-                itemStyle: { color: "#475569" },
+                lineStyle: { color: CHART_COLORS.observedMuted, width: 1.2, opacity: 0.85 },
+                itemStyle: { color: CHART_COLORS.observedMuted },
               },
             ]
           : []),
@@ -142,8 +144,8 @@ export function SimulatorView() {
           type: "line",
           data: d.qsim,
           showSymbol: false,
-          lineStyle: { color: "#0e7490", width: 1.8 },
-          itemStyle: { color: "#0e7490" },
+          lineStyle: { color: CHART_COLORS.simulated, width: 1.6 },
+          itemStyle: { color: CHART_COLORS.simulated },
           markArea: { silent: true, data: markAreaData },
         },
       ],
@@ -179,7 +181,8 @@ export function SimulatorView() {
                 type: "line",
                 data: f.exceedance_pct.map((x, i) => [x, Math.max(0.001, f.obs![i])]),
                 showSymbol: false,
-                lineStyle: { color: "#475569", width: 1.6 },
+                lineStyle: { color: CHART_COLORS.observedMuted, width: 1.4, type: "dashed" },
+                itemStyle: { color: CHART_COLORS.observedMuted },
               },
             ]
           : []),
@@ -188,7 +191,8 @@ export function SimulatorView() {
           type: "line",
           data: f.exceedance_pct.map((x, i) => [x, Math.max(0.001, f.sim[i])]),
           showSymbol: false,
-          lineStyle: { color: "#0e7490", width: 2 },
+          lineStyle: { color: CHART_COLORS.simulated, width: 1.8 },
+          itemStyle: { color: CHART_COLORS.simulated },
         },
       ],
     };
@@ -219,13 +223,13 @@ export function SimulatorView() {
             [s.max_val, s.max_val],
           ],
           showSymbol: false,
-          lineStyle: { color: "#94a3b8", type: "dashed", width: 1.5 },
+          lineStyle: { color: CHART_COLORS.referenceLine, type: "dashed", width: 1.2 },
         },
         {
           name: "Qsim vs Qobs",
           type: "scatter",
-          symbolSize: 5,
-          itemStyle: { color: "rgba(14,116,144,0.55)" },
+          symbolSize: 4.5,
+          itemStyle: { color: CHART_COLORS.scatterFill },
           data: s.obs.map((o, i) => [o, s.sim[i]]),
         },
       ],
@@ -249,7 +253,8 @@ export function SimulatorView() {
                 name: "Observed",
                 type: "bar",
                 data: r.qobs,
-                itemStyle: { color: "#cbd5e1" },
+                itemStyle: { color: CHART_COLORS.observedFill },
+                barMaxWidth: 28,
               },
             ]
           : []),
@@ -257,9 +262,10 @@ export function SimulatorView() {
           name: "Simulated",
           type: "line",
           data: r.qsim,
-          smooth: true,
-          lineStyle: { color: "#0e7490", width: 2.2 },
-          itemStyle: { color: "#0e7490" },
+          smooth: false,
+          symbolSize: 5,
+          lineStyle: { color: CHART_COLORS.simulated, width: 1.8 },
+          itemStyle: { color: CHART_COLORS.simulated },
         },
       ],
     };
@@ -267,12 +273,12 @@ export function SimulatorView() {
 
   if (!activeBasin) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-        <p className="text-sm font-medium text-slate-700">No catchment loaded yet.</p>
+      <div className="academic-card p-10 text-center">
+        <p className="font-serif text-sm text-stone-700">No catchment loaded yet.</p>
         <button
           type="button"
           onClick={() => setActiveTab("data")}
-          className="mt-3 rounded-xl bg-hydro-700 px-4 py-2 text-xs font-semibold text-white hover:bg-hydro-800"
+          className="academic-btn-primary mt-4"
         >
           Load a Sample or Upload CSV
         </button>
@@ -283,31 +289,31 @@ export function SimulatorView() {
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
       {/* Left parameter control sidebar */}
-      <aside className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm xl:col-span-4 2xl:col-span-3">
+      <aside className="academic-card space-y-4 p-4 xl:col-span-4 2xl:col-span-3">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <label className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-500">
             Model Structure ({compatibleModels.length} compatible)
           </label>
           <select
             value={selectedModel}
             onChange={(e) => handleModelChange(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900"
+            className="academic-input mt-1.5 w-full px-2.5 py-2 font-mono text-xs font-medium"
           >
             {compatibleModels.map((m) => (
               <option key={m.name} value={m.name}>
-                {m.name} ({m.calibrated_parameters.length} params)
+                {m.name} ({m.calibrated_parameters.length}p)
               </option>
             ))}
           </select>
           {modelMeta && (
-            <p className="mt-1.5 text-[11px] leading-snug text-slate-500">{modelMeta.variant}</p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-stone-500">{modelMeta.variant}</p>
           )}
         </div>
 
-        <div>
-          <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+        <div className="border-t border-stone-100 pt-3">
+          <div className="flex items-center justify-between text-xs text-stone-600">
             <span>Warmup ({activeBasin.timestep} steps)</span>
-            <span className="tabular-nums font-semibold">{warmup}</span>
+            <span className="font-mono font-medium tabular-nums text-stone-900">{warmup}</span>
           </div>
           <input
             type="range"
@@ -315,7 +321,7 @@ export function SimulatorView() {
             max={Math.max(1, activeBasin.n_steps - 2)}
             value={warmup}
             onChange={(e) => setWarmup(Number(e.target.value))}
-            className="mt-1 w-full"
+            className="mt-1.5 w-full"
           />
         </div>
 
@@ -326,9 +332,9 @@ export function SimulatorView() {
               if (modelMeta) setParams({ ...modelMeta.defaults });
               setPrefillBanner(null);
             }}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="academic-btn-secondary flex-1"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3 w-3" />
             Reset
           </button>
           <button
@@ -342,14 +348,14 @@ export function SimulatorView() {
                 unit,
               })
             }
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-hydro-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-hydro-800"
+            className="academic-btn-primary flex-1"
           >
-            <Download className="h-3.5 w-3.5" />
-            CSV
+            <Download className="h-3 w-3" />
+            Export CSV
           </button>
         </div>
 
-        <div className="max-h-[540px] space-y-3 overflow-y-auto border-t border-slate-100 pr-1 pt-3">
+        <div className="max-h-[540px] space-y-3 overflow-y-auto border-t border-stone-200 pr-1 pt-3">
           {modelMeta?.calibrated_parameters.map((key) => {
             const [low, high] = modelMeta.bounds[key];
             const val = params[key] ?? modelMeta.defaults[key];
@@ -358,7 +364,7 @@ export function SimulatorView() {
             return (
               <div key={key} className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-slate-700">{key}</span>
+                  <span className="font-mono text-xs font-medium text-stone-800">{key}</span>
                   <input
                     type="number"
                     min={low}
@@ -372,7 +378,7 @@ export function SimulatorView() {
                         setParams((prev) => ({ ...prev, [key]: clamped }));
                       }
                     }}
-                    className="w-24 rounded-md border border-slate-200 px-2 py-0.5 text-right font-mono text-xs tabular-nums text-slate-800"
+                    className="academic-input w-24 px-2 py-0.5 text-right font-mono text-xs tabular-nums"
                   />
                 </div>
                 <input
@@ -386,7 +392,7 @@ export function SimulatorView() {
                   }
                   className="w-full"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 tabular-nums">
+                <div className="flex justify-between font-mono text-[10px] text-stone-400 tabular-nums">
                   <span>{low}</span>
                   <span>{high}</span>
                 </div>
@@ -399,15 +405,12 @@ export function SimulatorView() {
       {/* Main diagnostics area */}
       <div className="space-y-4 xl:col-span-8 2xl:col-span-9">
         {prefillBanner && (
-          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
-            <span className="inline-flex items-center gap-2">
-              <Sparkles className="h-4 w-4" />
-              {prefillBanner}
-            </span>
+          <div className="flex items-center justify-between rounded border border-stone-300 border-l-2 border-l-[#2f5d46] bg-white px-4 py-2.5 text-xs text-stone-700">
+            <span>{prefillBanner}</span>
             <button
               type="button"
               onClick={() => setPrefillBanner(null)}
-              className="text-emerald-700 hover:underline"
+              className="text-stone-500 underline-offset-2 hover:text-stone-900 hover:underline"
             >
               Dismiss
             </button>
@@ -415,7 +418,7 @@ export function SimulatorView() {
         )}
 
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <div className="rounded border border-stone-300 border-l-2 border-l-[#8b2e2e] bg-white px-4 py-3 text-xs text-stone-800">
             {error}
           </div>
         )}
@@ -449,48 +452,52 @@ export function SimulatorView() {
         </div>
 
         {/* Hydrograph */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <figure className="academic-card p-4">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Live Hydrograph — {activeBasin.label} · {selectedModel}
-            </h3>
+            <figcaption className="text-xs text-stone-700">
+              <span className="font-serif text-sm font-semibold text-stone-900">Figure 1.</span>{" "}
+              Simulated vs observed hydrograph — {activeBasin.label} ({selectedModel})
+            </figcaption>
             {running && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-hydro-700">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Updating...
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-stone-500">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                Updating…
               </span>
             )}
           </div>
           {hydrographOption && <EChart option={hydrographOption} height={320} />}
-        </div>
+        </figure>
 
         {/* Secondary diagnostics grid */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {fdcOption && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-900">
-                Flow Duration Curve (log scale)
-              </h3>
+            <figure className="academic-card p-4">
+              <figcaption className="mb-2 text-xs text-stone-700">
+                <span className="font-serif text-sm font-semibold text-stone-900">Figure 2.</span>{" "}
+                Flow duration curve (log scale)
+              </figcaption>
               <EChart option={fdcOption} height={270} />
-            </div>
+            </figure>
           )}
           {scatterOption && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-900">
-                Observed vs Simulated Scatter
-              </h3>
+            <figure className="academic-card p-4">
+              <figcaption className="mb-2 text-xs text-stone-700">
+                <span className="font-serif text-sm font-semibold text-stone-900">Figure 3.</span>{" "}
+                Observed vs simulated discharge
+              </figcaption>
               <EChart option={scatterOption} height={270} />
-            </div>
+            </figure>
           )}
         </div>
 
         {regimeOption && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h3 className="mb-2 text-sm font-semibold text-slate-900">
-              Mean Monthly Regime (post-warmup)
-            </h3>
+          <figure className="academic-card p-4">
+            <figcaption className="mb-2 text-xs text-stone-700">
+              <span className="font-serif text-sm font-semibold text-stone-900">Figure 4.</span>{" "}
+              Mean monthly discharge regime (post-warmup)
+            </figcaption>
             <EChart option={regimeOption} height={260} />
-          </div>
+          </figure>
         )}
       </div>
     </div>

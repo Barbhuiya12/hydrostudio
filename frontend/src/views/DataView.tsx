@@ -1,21 +1,10 @@
-import React, { useMemo, useRef, useState } from "react";
-import {
-  CloudRain,
-  Database,
-  FileSpreadsheet,
-  Loader2,
-  MapPin,
-  Snowflake,
-  Thermometer,
-  Trash2,
-  Upload,
-  CheckCircle2,
-  Calendar,
-} from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { FileSpreadsheet, Loader2, Trash2, Upload } from "lucide-react";
 import { api } from "../api/client";
 import { EChart } from "../components/EChart";
 import { MetricBadge } from "../components/MetricBadge";
 import { useWorkspace } from "../context/WorkspaceContext";
+import { CHART_COLORS } from "../utils/chartTheme";
 import type { UploadPreview } from "../types";
 
 const CANONICAL_FIELDS = [
@@ -46,6 +35,7 @@ export function DataView() {
   const [uploading, setUploading] = useState(false);
   const [importing, setImporting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [showAllCompat, setShowAllCompat] = useState(false);
 
   // Import form state
   const [mapping, setMapping] = useState<Record<string, string | null>>({});
@@ -177,8 +167,8 @@ export function DataView() {
           xAxisIndex: 0,
           yAxisIndex: 0,
           data: activeSeries.precipitation,
-          itemStyle: { color: "#0284c7" },
-          barMaxWidth: 5,
+          itemStyle: { color: CHART_COLORS.precip },
+          barMaxWidth: 4,
         },
         {
           name: "PET (mm)",
@@ -187,8 +177,8 @@ export function DataView() {
           yAxisIndex: 2,
           data: activeSeries.pet,
           showSymbol: false,
-          lineStyle: { width: 1.3, color: "#f59e0b", type: "dashed" },
-          itemStyle: { color: "#f59e0b" },
+          lineStyle: { width: 1.2, color: CHART_COLORS.pet, type: "dashed" },
+          itemStyle: { color: CHART_COLORS.pet },
         },
         ...(activeSeries.qobs
           ? [
@@ -199,9 +189,9 @@ export function DataView() {
                 yAxisIndex: 1,
                 data: activeSeries.qobs,
                 showSymbol: false,
-                lineStyle: { width: 1.6, color: "#0e7490" },
-                areaStyle: { color: "rgba(14,116,144,0.08)" },
-                itemStyle: { color: "#0e7490" },
+                lineStyle: { width: 1.5, color: CHART_COLORS.simulated },
+                areaStyle: { color: CHART_COLORS.simulatedArea },
+                itemStyle: { color: CHART_COLORS.simulated },
               },
             ]
           : []),
@@ -214,8 +204,8 @@ export function DataView() {
                 yAxisIndex: 3,
                 data: activeSeries.temperature,
                 showSymbol: false,
-                lineStyle: { width: 1.3, color: "#ef4444" },
-                itemStyle: { color: "#ef4444" },
+                lineStyle: { width: 1.2, color: CHART_COLORS.temperature },
+                itemStyle: { color: CHART_COLORS.temperature },
               },
             ]
           : []),
@@ -223,82 +213,80 @@ export function DataView() {
     };
   }, [activeSeries, activeBasin, unit]);
 
+  const compatSummary = useMemo(() => {
+    if (!activeBasin) return "";
+    const list = activeBasin.compatible_models;
+    if (showAllCompat || list.length <= 14) return list.join(", ");
+    return `${list.slice(0, 14).join(", ")} (+${list.length - 14} more)`;
+  }, [activeBasin, showAllCompat]);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {localError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded border border-stone-300 border-l-2 border-l-[#8b2e2e] bg-white px-4 py-3 text-xs text-stone-800">
           {localError}
         </div>
       )}
 
       {/* Sample Catchments */}
       <section className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">Built-in Sample Catchments</h2>
-            <p className="text-sm text-slate-500">
-              Load ready-to-run catchments covering daily, alpine snow, monthly, and annual timesteps in one click.
-            </p>
-          </div>
+        <div className="border-b border-stone-200 pb-2">
+          <h2 className="font-serif text-base font-semibold text-stone-900">
+            Reference Sample Catchments
+          </h2>
+          <p className="mt-0.5 text-xs text-stone-500">
+            Curated synthetic datasets spanning daily temperate, daily alpine snow, monthly, and annual time steps.
+          </p>
         </div>
+
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {samples.map((sample) => {
             const isLoaded = basins.some((b) => b.basin_id === sample.id);
+            const isActive = activeBasin?.basin_id === sample.id;
             const isSnow = sample.id.includes("alpine");
             return (
               <div
                 key={sample.id}
-                className={`flex flex-col justify-between rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow-md ${
-                  activeBasin?.basin_id === sample.id
-                    ? "border-hydro-500 ring-1 ring-hydro-500/30"
-                    : "border-slate-200"
+                className={`flex flex-col justify-between rounded border bg-white p-4 transition ${
+                  isActive ? "border-stone-900" : "border-stone-200 hover:border-stone-400"
                 }`}
               >
                 <div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-hydro-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-hydro-700">
-                      <Calendar className="h-3 w-3" />
+                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider">
+                    <span className="border border-stone-300 px-1.5 py-0.5 text-stone-700">
                       {sample.timestep}
                     </span>
                     {isSnow && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">
-                        <Snowflake className="h-3 w-3" />
+                      <span className="border border-stone-300 px-1.5 py-0.5 text-stone-600">
                         Snow
                       </span>
                     )}
                     {isLoaded && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                        <CheckCircle2 className="h-3 w-3" />
-                        Loaded
-                      </span>
+                      <span className="ml-auto text-[#2f5d46]">● Loaded</span>
                     )}
                   </div>
-                  <h3 className="mt-2.5 text-sm font-semibold text-slate-900">{sample.name}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                  <h3 className="mt-2.5 font-serif text-sm font-semibold text-stone-900">
+                    {sample.name}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-stone-600">
                     {sample.description}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500 tabular-nums">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3 w-3" /> {sample.area_km2} km²
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Database className="h-3 w-3" /> {sample.n_steps} steps
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Thermometer className="h-3 w-3" /> Temp
-                    </span>
+                  <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-stone-100 pt-2.5 font-mono text-[11px] text-stone-500 tabular-nums">
+                    <span>{sample.area_km2} km²</span>
+                    <span>{sample.n_steps} steps</span>
+                    <span>Temp</span>
                   </div>
-                  <div className="mt-2.5 flex flex-wrap gap-1">
+                  <div className="mt-2 flex flex-wrap gap-1">
                     {sample.recommended_models.slice(0, 4).map((m) => (
                       <span
                         key={m}
-                        className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
+                        className="rounded-sm bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-stone-700"
                       >
                         {m}
                       </span>
                     ))}
                     {sample.recommended_models.length > 4 && (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                      <span className="px-1 py-0.5 font-mono text-[10px] text-stone-500">
                         +{sample.recommended_models.length - 4}
                       </span>
                     )}
@@ -308,14 +296,14 @@ export function DataView() {
                   type="button"
                   onClick={() => handleLoadSample(sample.id)}
                   disabled={loadingSample === sample.id}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-hydro-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-hydro-800 disabled:opacity-60"
+                  className={`mt-4 inline-flex w-full items-center justify-center gap-2 rounded px-3 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
+                    isActive
+                      ? "bg-stone-900 text-white hover:bg-stone-800"
+                      : "border border-stone-300 bg-white text-stone-800 hover:bg-stone-50"
+                  }`}
                 >
-                  {loadingSample === sample.id ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <CloudRain className="h-3.5 w-3.5" />
-                  )}
-                  {isLoaded ? "Activate Sample" : "Load Sample"}
+                  {loadingSample === sample.id && <Loader2 className="h-3 w-3 animate-spin" />}
+                  {isActive ? "Active Catchment" : isLoaded ? "Activate Sample" : "Load Sample"}
                 </button>
               </div>
             );
@@ -324,12 +312,14 @@ export function DataView() {
       </section>
 
       {/* CSV Upload & Column Mapper */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="academic-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Upload Custom CSV Forcings</h2>
-            <p className="text-xs text-slate-500">
-              Preview columns, map date/P/PET/Qobs/temperature headers, and declare discharge units explicitly.
+            <h2 className="font-serif text-base font-semibold text-stone-900">
+              Import Custom CSV Forcings
+            </h2>
+            <p className="mt-0.5 text-xs text-stone-500">
+              Map date, precipitation, PET, observed discharge, and temperature columns, and declare discharge units explicitly.
             </p>
           </div>
           <input
@@ -343,9 +333,9 @@ export function DataView() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-60"
+            className="academic-btn-secondary"
           >
-            {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
             Select CSV File
           </button>
         </div>
@@ -358,59 +348,58 @@ export function DataView() {
               e.preventDefault();
               void handleFileSelected(e.dataTransfer.files?.[0]);
             }}
-            className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-6 py-8 text-center transition hover:border-hydro-400 hover:bg-hydro-50/40"
+            className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded border border-dashed border-stone-300 bg-[#fafaf8] px-6 py-8 text-center transition hover:border-stone-500"
           >
-            <FileSpreadsheet className="h-8 w-8 text-slate-400" />
-            <p className="mt-2 text-sm font-medium text-slate-700">
+            <FileSpreadsheet className="h-6 w-6 text-stone-400" strokeWidth={1.5} />
+            <p className="mt-2 text-xs font-medium text-stone-700">
               Drop a CSV file here, or click to browse
             </p>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-[11px] text-stone-500">
               Requires contiguous date, precipitation, and PET columns. Observed discharge & temperature are optional.
             </p>
           </div>
         )}
 
         {uploadPreview && (
-          <div className="mt-5 space-y-5 border-t border-slate-100 pt-5">
+          <div className="mt-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
-                <FileSpreadsheet className="h-4 w-4 text-hydro-700" />
-                <span>{uploadPreview.filename}</span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
-                  {uploadPreview.row_count} rows · {uploadPreview.columns.length} columns
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-800">
+                <FileSpreadsheet className="h-4 w-4 text-stone-600" strokeWidth={1.6} />
+                <span className="font-mono">{uploadPreview.filename}</span>
+                <span className="font-mono text-[11px] text-stone-500">
+                  ({uploadPreview.row_count} rows · {uploadPreview.columns.length} columns)
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setUploadPreview(null)}
-                className="text-xs font-medium text-slate-500 hover:text-slate-700"
+                className="text-xs text-stone-500 underline-offset-2 hover:text-stone-900 hover:underline"
               >
                 Cancel
               </button>
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {/* Metadata inputs */}
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-                <label className="text-xs font-medium text-slate-600">
+              <div className="grid grid-cols-2 gap-3 rounded border border-stone-200 bg-[#fafaf8] p-4">
+                <label className="text-xs font-medium text-stone-600">
                   Basin ID
                   <input
                     type="text"
                     value={basinId}
                     onChange={(e) => setBasinId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                    className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs"
                   />
                 </label>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs font-medium text-stone-600">
                   Display Label
                   <input
                     type="text"
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                    className="academic-input mt-1 w-full px-2.5 py-1.5 text-xs"
                   />
                 </label>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs font-medium text-stone-600">
                   Catchment Area (km²)
                   <input
                     type="number"
@@ -418,10 +407,10 @@ export function DataView() {
                     step="any"
                     value={areaKm2}
                     onChange={(e) => setAreaKm2(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                    className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs tabular-nums"
                   />
                 </label>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs font-medium text-stone-600">
                   Latitude (°)
                   <input
                     type="number"
@@ -430,27 +419,27 @@ export function DataView() {
                     step="any"
                     value={latitude}
                     onChange={(e) => setLatitude(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                    className="academic-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs tabular-nums"
                   />
                 </label>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs font-medium text-stone-600">
                   Time Step
                   <select
                     value={timestep}
                     onChange={(e) => setTimestep(e.target.value as "daily" | "monthly" | "annual")}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                    className="academic-input mt-1 w-full px-2.5 py-1.5 text-xs"
                   >
                     <option value="daily">Daily</option>
                     <option value="monthly">Monthly</option>
                     <option value="annual">Annual</option>
                   </select>
                 </label>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs font-medium text-stone-600">
                   Qobs Input Unit
                   <select
                     value={qUnit}
                     onChange={(e) => setQUnit(e.target.value as "mm" | "m3/s")}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                    className="academic-input mt-1 w-full px-2.5 py-1.5 text-xs"
                   >
                     <option value="m3/s">m³/s (cumecs)</option>
                     <option value="mm">mm / time step</option>
@@ -458,16 +447,15 @@ export function DataView() {
                 </label>
               </div>
 
-              {/* Column mapping */}
-              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <div className="space-y-2.5 rounded border border-stone-200 bg-[#fafaf8] p-4">
+                <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-500">
                   Column Mapping
                 </div>
                 {CANONICAL_FIELDS.map((field) => (
                   <div key={field.key} className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-medium text-slate-700">
+                    <span className="text-xs text-stone-700">
                       {field.label}
-                      {field.required && <span className="ml-1 text-rose-500">*</span>}
+                      {field.required && <span className="ml-1 text-[#8b2e2e]">*</span>}
                     </span>
                     <select
                       value={mapping[field.key] ?? ""}
@@ -477,7 +465,7 @@ export function DataView() {
                           [field.key]: e.target.value || null,
                         }))
                       }
-                      className="w-48 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
+                      className="academic-input w-48 px-2 py-1 font-mono text-xs"
                     >
                       <option value="">{field.required ? "— Select column —" : "— None —"}</option>
                       {uploadPreview.columns.map((col) => (
@@ -491,23 +479,22 @@ export function DataView() {
               </div>
             </div>
 
-            {/* Preview table */}
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
-              <table className="min-w-full divide-y divide-slate-200 text-xs">
-                <thead className="bg-slate-50">
+            <div className="overflow-x-auto">
+              <table className="academic-table">
+                <thead>
                   <tr>
                     {uploadPreview.columns.map((col) => (
-                      <th key={col} className="whitespace-nowrap px-3 py-2 text-left font-semibold text-slate-600">
+                      <th key={col} className="whitespace-nowrap px-3 py-2 font-mono font-medium">
                         {col}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody>
                   {uploadPreview.preview_rows.map((row, idx) => (
                     <tr key={idx}>
                       {uploadPreview.columns.map((col) => (
-                        <td key={col} className="whitespace-nowrap px-3 py-1.5 font-mono text-[11px] text-slate-700">
+                        <td key={col} className="whitespace-nowrap px-3 py-1.5 font-mono text-[11px] text-stone-700">
                           {row[col] === null || row[col] === undefined ? "—" : String(row[col])}
                         </td>
                       ))}
@@ -522,9 +509,9 @@ export function DataView() {
                 type="button"
                 onClick={handleImport}
                 disabled={importing}
-                className="inline-flex items-center gap-2 rounded-xl bg-hydro-700 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-hydro-800 disabled:opacity-60"
+                className="academic-btn-primary"
               >
-                {importing && <Loader2 className="h-4 w-4 animate-spin" />}
+                {importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Import Catchment
               </button>
             </div>
@@ -535,21 +522,23 @@ export function DataView() {
       {/* Loaded Catchments & Forcing Explorer */}
       {basins.length > 0 && (
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-slate-900">Loaded Catchments</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
+            <h2 className="font-serif text-base font-semibold text-stone-900">
+              Loaded Catchments
+            </h2>
             {activeBasin && (
-              <div className="flex gap-2">
+              <div className="flex gap-3 text-xs">
                 <button
                   type="button"
                   onClick={() => setActiveTab("simulator")}
-                  className="rounded-lg bg-hydro-50 px-3 py-1.5 text-xs font-semibold text-hydro-700 hover:bg-hydro-100"
+                  className="font-medium text-hydro-700 underline-offset-2 hover:underline"
                 >
-                  Open in Simulator →
+                  Open in Model Explorer →
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("calibration")}
-                  className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+                  className="font-medium text-stone-600 underline-offset-2 hover:text-stone-900 hover:underline"
                 >
                   Calibrate →
                 </button>
@@ -561,23 +550,24 @@ export function DataView() {
             {basins.map((b) => (
               <div
                 key={b.basin_id}
-                className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-2 rounded border px-3 py-1.5 text-xs transition ${
                   activeBasin?.basin_id === b.basin_id
-                    ? "border-hydro-500 bg-hydro-50 text-hydro-800"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    ? "border-stone-900 bg-white text-stone-900"
+                    : "border-stone-200 bg-white text-stone-600 hover:border-stone-400"
                 }`}
               >
                 <button type="button" onClick={() => setActiveBasinId(b.basin_id)} className="text-left">
-                  <span className="font-semibold">{b.label}</span>
-                  <span className="ml-1.5 opacity-60">({b.timestep})</span>
+                  <span className="font-medium">{b.label}</span>
+                  <span className="ml-1.5 font-mono text-[10px] text-stone-500">({b.timestep})</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void deleteBasinById(b.basin_id)}
-                  className="rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  className="text-stone-400 hover:text-[#8b2e2e]"
                   title="Remove catchment"
+                  aria-label={`Remove ${b.label}`}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-3 w-3" />
                 </button>
               </div>
             ))}
@@ -592,7 +582,7 @@ export function DataView() {
                   value={activeBasin.n_steps}
                   digits={0}
                   unit="steps"
-                  subtitle={`${activeBasin.date_start} → ${activeBasin.date_end}`}
+                  subtitle={`${activeBasin.date_start} – ${activeBasin.date_end}`}
                 />
                 <MetricBadge
                   label="Mean Precip"
@@ -621,22 +611,35 @@ export function DataView() {
               </div>
 
               {forcingOption && (
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900">
-                        Forcing Explorer — {activeBasin.label}
-                      </h3>
-                      <p className="text-xs text-slate-500">
-                        Compatible models: {activeBasin.compatible_models.join(", ")}
-                      </p>
-                    </div>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">
+                <figure className="academic-card p-5">
+                  <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                    <figcaption className="text-xs text-stone-700">
+                      <span className="font-serif text-sm font-semibold text-stone-900">
+                        Figure 1.
+                      </span>{" "}
+                      Hydrometeorological forcing series — {activeBasin.label}
+                    </figcaption>
+                    <span className="text-[11px] text-stone-400">
                       Scroll or drag slider to zoom
                     </span>
                   </div>
                   <EChart option={forcingOption} height={activeSeries?.temperature ? 460 : 380} />
-                </div>
+                  <div className="mt-2 border-t border-stone-100 pt-2 text-[11px] leading-relaxed text-stone-500">
+                    <span className="font-medium text-stone-600">
+                      Compatible models ({activeBasin.compatible_models.length}):
+                    </span>{" "}
+                    <span className="font-mono text-[10px]">{compatSummary}</span>
+                    {activeBasin.compatible_models.length > 14 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllCompat((v) => !v)}
+                        className="ml-2 text-hydro-700 underline-offset-2 hover:underline"
+                      >
+                        {showAllCompat ? "Show less" : "Show all"}
+                      </button>
+                    )}
+                  </div>
+                </figure>
               )}
             </>
           )}
